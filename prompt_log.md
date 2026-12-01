@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P130 and the next request is **P131**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P133 and the next request is **P134**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2815,3 +2815,55 @@ Actual prompt:
 > Lets start with implementing the spawn point of players then we can settle on the descisions for the ice blockcs. Update our current logic to do so.
 
 Associated status snapshot:S-2026-12-01-08. Implemented image's count-specific2/3/4player cells via shared grid conversion, host/join-order assignment and frozen round anchors; existing Start/reset, life respawn and waiting-room position preservation retained. Existing ice exclusion follows new anchors; ice layouts/lifecycle/decisions deferred. Corrected reported spawn-reset label attachment during frozen countdown and added regression assertion.46 selected final process checks PASS including exact geometry, actual life respawn,2/3/4 connected countdowns, four-player combat/replay/capacity, departures/rejoin and graphical inspection. Commands/files/evidence/physical limits in status. Prior planning/history preserved; no source/image/protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P131 - Clarify ice respawn decisions before implementing
+
+Date: December 1, 2026.
+Time: 12:22:25 PM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Ok lets now start with the Ice respawn logic. What questions do you have to start before we implement it?
+
+Associated status snapshot:S-2026-12-01-09. Questions-only planning: identified timing, replacement powerup drops, safety buffers, previous-tile/distance rule and results counting choices. Image's per-block stage sequence/third retirement/blocked waiting and existing match-end/reset behavior treated as established context, not reinterpreted. No answers inferred and no game implementation/tests run. Required logs updated only; no protected/source/image edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates. Clarification answers should be recorded with this prompt; later implementation receives its own prompt ID.
+P131 clarification follow-up (December 1, 2026; Time: 12:36:41 PM, recording time; America/Regina; receipt time unavailable).
+
+Actual prompt:
+
+> Can you clarify on question 3, 4, 5? right now 3 sounds like you mean the potential of a ice blocks spawning on players during the game? 4 sounds like your talking about the distance between the spawning of the ice blocks? and finally 5 sounds like your refering to the solo game
+
+Clarified:3 concerns relocated ice appearing during LAN play, preventing overlap with tanks/moose and optionally retaining90px buffer around current bodies and reserved future tank-respawn anchors.4 is distance from this same block's previous destroyed location to its next location, not spacing between different blocks; image allows adjacent non-overlapping wall cells.5 concerns existing LAN result bricks-cleared statistic, not Solo HUD/score: total hits that destroy ice versus count of original blocks retired after third destruction. Example same block broken3times ->3total destructions or1permanent removal. No choices inferred or implementation authorized by question clarification. Associated status revision remains S-2026-12-01-09. Usage/model/cost remain Unavailable without complete-request accounting.
+P131 decisions received (December 1, 2026; recording time 12:52:18 PM America/Regina; receipt time unavailable): user selects instant respawn, retain powerup chance, overlap plus existing safety buffer,96px minimum old-to-new move, count each destruction. Actual decision reply is preserved under P132 below; implementation linked to S-2026-12-01-10. No remaining choices inferred for these five items.
+
+## P132 - Implement staged LAN ice lifecycle after decisions
+
+Date: December 1, 2026.
+Time: 12:52:18 PM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt (decision reply resolving P131 and continuing ice work):
+
+> Ok so 1. It should respawn instantly after breaking but could be changed later if it feels clunky. 2. It should still keep the change of a powerup 3. It should prevent physical overlap but also the buffer so that the blocks dont spawn ontop the tanks and break anything. 4. It should keep the 96 pixels in accordance with the spawn locations shown. 5. Bricks cleared should be counted based on their destruction rather than clearing a block.
+
+Associated status snapshot:S-2026-12-01-10. Implemented35independent logical block histories: first destruction Staggered Walls, second Center Cover, third retirement. Instant safe deferred placement with blocked retry0.1s,96px relocation and90px actor/spawn buffers, non-overlapping adjacent wall cells, existing8/35replacement powerup chance. LAN results count each break(up to105); no Solo change. Existing host events/snapshots and replay synchronize/reset all.23selected final process checks PASS including2/4real connected lifecycle cases, real first projectile then controlled normal hit API for bulk105, automatic blocked retry, early-end cleanup, full graphical lifecycle, real combat and powerup/heavy-blast regression. Initial test-only dynamic-type parse error corrected/rerun; commands/files/evidence/physical limits in status. Prior history/protected sources/image preserved; required logs only beyond scoped code/tests, no report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+P132 clarification follow-up (December 1, 2026; original receipt/time Unavailable; recording time 01:07:12 PM America/Regina): actual prompt:
+
+> Does the respawning of the blocks have a 23% chance of spawning?
+
+Explained23percent applies to a respawned block containing a powerup, not whether it respawns. Existing P132 first/second always attempt, wait if blocked, third retired. P133 below subsequently replaces third retirement with cycling; no powerup probability change. No invented historical receipt time or usage accounting.
+
+## P133 - Cycle each ice block through all three layouts indefinitely
+
+Date: December 1, 2026.
+Time: 01:07:12 PM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> can you change it so that it rotates between each section? so like scene 1 is the first, scene 2 is the 2nd, and scene 3 is the third, and goes back to scene 1 after.
+
+Clarification asked whether each block independently cycles Original->Staggered Walls->Center Cover->Original and respawns indefinitely instead of third-break disappearance, or whole arena changes together. Actual answer:
+
+> Yes—each block cycles independently
+
+Associated status snapshot:S-2026-12-01-11. Implemented modulo3pattern cycle, removed retirement/unused105limit, kept instant/safe host placement,96px rule,90px buffers,powerup chance and reset. Client replacement removal IDs no longer grow tombstone map;35logical/live+pending records maintained.23current process checks PASS including actual2/4network cycling through>=210breaks, bounded state, replay/results, graphical review and existing combat/features. Commands/files/evidence/physical limits in status; bulk fixture uses normal hit API after first real projectile. Prior pending P132 work and history preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.

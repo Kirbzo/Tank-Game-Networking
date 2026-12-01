@@ -513,7 +513,9 @@ func apply_combat_event(kind: String, data: Dictionary) -> void:
 			return
 		ice_revision = int(data.get("revision", ice_revision + 1))
 		if kind == "ice":
-			tank_world.removed_ice[int(data.id)] = true
+			# Only original sprites need tombstones; replacement IDs keep increasing.
+			if int(data.id) >= 0 and int(data.id) < 35:
+				tank_world.removed_ice[int(data.id)] = true
 			tank_world.extra_ice.erase(int(data.id))
 			artwork.remove_ice(int(data.id))
 			combat_view.sound.play("brick")

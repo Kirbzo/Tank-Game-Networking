@@ -72,7 +72,7 @@ func build(winner: int, players: Array, summary: Dictionary, hosting: bool) -> v
 	label_in(box, "%s WINS!" % winner_name if not winner_name.is_empty() else "NO WINNER", 46, Color("#ffd890"))
 	label_in(box, "Winner: %s" % winner_name if not winner_name.is_empty() else "Winner: None", 25, Color("#a6dfff"))
 	var seconds := int(summary.get("elapsed", 0))
-	label_in(box, "%d / %d bricks cleared   |   %d shots fired\nTime played: %02d:%02d" % [int(summary.get("cleared", 0)), int(summary.get("total", 35)), int(summary.get("shots", 0)), seconds / 60, seconds % 60], 21)
+	label_in(box, "%d bricks destroyed   |   %d shots fired\nTime played: %02d:%02d" % [int(summary.get("cleared", 0)), int(summary.get("shots", 0)), seconds / 60, seconds % 60], 21)
 	for i in range(players.size()):
 		var values: Dictionary = players[i]
 		var colors := [Color("#8fd5ff"), Color("#e3b7ff"), Color("#9aff7a"), Color("#ffb86b")]

@@ -9,6 +9,10 @@ const Player = preload("res://scripts/player.gd")
 const Powerups = preload("res://scripts/powerups.gd")
 const FIRE_INTERVAL = preload("res://scripts/player.gd").FIRE_INTERVAL
 const CORNERS = preload("res://scripts/game.gd").CORNERS
+const IcePatterns = preload("res://ice_respawn_patterns.gd")
+const ICE_RESPAWN_DELAY := 0.0 # Adjustable later; current choice is instant.
+const ICE_RETRY_INTERVAL := 0.1
+const ICE_POWERUP_CHANCE := 8.0 / 35.0
 var tanks: RefCounted
 var controls: Dictionary = {}
 var aims: Dictionary = {}
@@ -27,6 +31,10 @@ var match_shots := 0
 var next_ice := 35
 var ice_revision := 0
 var cleared_ice := 0
+var ice_records: Dictionary = {}
+var pending_ice: Dictionary = {}
+var ice_retry_elapsed := 0.0
+var ice_retry_scheduled := false
 
 class LanPlayer extends "res://scripts/player.gd":
 	func take_moose_hit(away_from_moose: Vector2 = Vector2.ZERO) -> bool:
@@ -93,26 +101,58 @@ func clear_shots() -> void:
 		bullet.free()
 	controls.clear()
 
-func add_brick(at: Vector2, id: int) -> void:
+func add_brick(at: Vector2, id: int, original_id := -1) -> void:
 	var brick := Brick.new()
 	brick.position = at
 	brick.reinforced = id < 0 or not interactions_enabled
 	brick.set_meta("ice_id", id)
 	if id >= 0:
+		if original_id < 0:
+			original_id = id
+		brick.set_meta("original_ice_id", original_id)
+		if not ice_records.has(original_id):
+			ice_records[original_id] = {"destructions": 0, "instance": id, "position": at, "pending": false, "ready_at": 0.0}
 		if id < 32 and id % 4 == 2:
 			brick.powerup = Powerups.TYPES[(id / 4) % Powerups.TYPES.size()]
-		elif id >= 35 and randf() < 8.0 / 35.0:
+		elif id >= 35 and randf() < ICE_POWERUP_CHANCE:
 			brick.powerup = Powerups.TYPES.pick_random()
 		brick.powerup_released.connect(award_powerup.bind(at))
-		brick.destroyed.connect(func(_at):
-			if id < 35:
-				tanks.removed_ice[id] = true
-			cleared_ice += 1
-			tanks.extra_ice.erase(id)
-			ice_revision += 1
-			confirmed.emit("ice", {"id": id, "revision": ice_revision})
-			replace_brick.call_deferred(at))
+		brick.destroyed.connect(ice_destroyed.bind(original_id, id))
 	add_child(brick)
+
+func ice_destroyed(at: Vector2, original_id: int, id: int) -> void:
+	if ended or not interactions_enabled or not ice_records.has(original_id):
+		return
+	var record: Dictionary = ice_records[original_id]
+	if int(record.instance) != id or record.pending:
+		return
+	record.destructions += 1
+	record.instance = -1
+	record.position = at
+	record.pending = true
+	record.ready_at = match_elapsed + ICE_RESPAWN_DELAY
+	if id < 35:
+		tanks.removed_ice[id] = true
+	tanks.extra_ice.erase(id)
+	cleared_ice += 1
+	ice_revision += 1
+	confirmed.emit("ice", {"id": id, "revision": ice_revision})
+	pending_ice[original_id] = true
+	request_ice_retry()
+
+func request_ice_retry() -> void:
+	if not ice_retry_scheduled:
+		ice_retry_scheduled = true
+		retry_pending_ice.call_deferred()
+
+func retry_pending_ice() -> void:
+	ice_retry_scheduled = false
+	if ended or not interactions_enabled:
+		return
+	for original_id in pending_ice.keys():
+		var record: Dictionary = ice_records[original_id]
+		if match_elapsed >= float(record.ready_at):
+			replace_brick(original_id)
 
 func award_powerup(kind: String, recipient: Node, at: Vector2) -> void:
 	if not interactions_enabled or ended or recipient not in proxies.values() or not recipient.active:
@@ -127,35 +167,41 @@ func heavy_blast(at: Vector2, shooter: Node) -> void:
 		if brick is Brick and not brick.reinforced and not brick.broken and brick.position.distance_to(at) <= Powerups.BLAST_RADIUS:
 			brick.hit(shooter)
 
-func replace_brick(previous_position: Vector2) -> void:
-	if not interactions_enabled or ended:
+func replace_brick(original_id: int) -> void:
+	if not interactions_enabled or ended or not pending_ice.has(original_id):
 		return
-	var locations: Array[Vector2] = []
-	for column in range(20):
-		for row in range(12):
-			locations.append(Vector2(184 + column * 48, 212 + row * 40))
+	var record: Dictionary = ice_records[original_id]
+	var locations := IcePatterns.locations(int(record.destructions))
 	locations.shuffle()
 	for location in locations:
-		if location.distance_to(previous_position) < 96.0 or tanks.spawn_points.any(func(spawn): return location.distance_to(spawn) < 90.0):
+		if location.distance_to(record.position) < 96.0 or not ice_location_clear(location):
 			continue
-		var clear := true
-		for proxy in proxies.values():
-			if location.distance_to(proxy.spawn_position) < 90.0:
-				clear = false
-		for body in get_children():
-			if body is Brick and not body.broken:
-				if absf(body.position.x - location.x) < 52.0 and absf(body.position.y - location.y) < 44.0:
-					clear = false
-			elif body is PhysicsBody2D and body.position.distance_to(location) < 90.0:
-				clear = false
-		if clear:
-			var id := next_ice
-			next_ice += 1
-			tanks.extra_ice[id] = location
-			add_brick(location, id)
-			ice_revision += 1
-			confirmed.emit("ice_spawn", {"id": id, "position": location, "revision": ice_revision})
-			return
+		var id := next_ice
+		next_ice += 1
+		record.position = location
+		record.instance = id
+		record.pending = false
+		pending_ice.erase(original_id)
+		tanks.extra_ice[id] = location
+		add_brick(location, id, original_id)
+		ice_revision += 1
+		confirmed.emit("ice_spawn", {"id": id, "position": location, "revision": ice_revision})
+		return
+
+func ice_location_clear(location: Vector2) -> bool:
+	if tanks.spawn_points.any(func(spawn): return location.distance_to(spawn) < 90.0):
+		return false
+	for peer in proxies:
+		if location.distance_to(proxies[peer].spawn_position) < 90.0 or location.distance_to(tanks.positions[peer]) < 90.0:
+			return false
+	for body in get_children():
+		if body is Brick and not body.broken:
+			# Adjacent grid cells may touch, as in the pictured walls, but never overlap.
+			if absf(body.position.x - location.x) < 48.0 and absf(body.position.y - location.y) < 40.0:
+				return false
+		elif body is Moose and body.position.distance_to(location) < 90.0:
+			return false
+	return true
 
 func accept_input(peer: int, direction: Vector2, fire: bool, sequence: int, now: int) -> bool:
 	if ended or not proxies.has(peer) or not proxies[peer].active:
@@ -192,6 +238,11 @@ func _physics_process(delta: float) -> void:
 		var input: Dictionary = controls.get(peer, {})
 		if input.get("fire", false) and Time.get_ticks_msec() - int(input.get("at", 0)) <= 250 and cooldowns[peer] <= 0:
 			shoot(peer)
+	if interactions_enabled and not pending_ice.is_empty():
+		ice_retry_elapsed += delta
+		if ice_retry_elapsed >= ICE_RETRY_INTERVAL:
+			ice_retry_elapsed = 0.0
+			request_ice_retry()
 
 func request_fire(peer: int, direction: Vector2, sequence: int) -> bool:
 	if ended or not proxies.has(peer) or not proxies[peer].active:
@@ -295,8 +346,11 @@ func finish_duel() -> void:
 	if survivors.size() > 1:
 		return
 	ended = true
+	pending_ice.clear()
+	for record in ice_records.values():
+		record.pending = false
 	var winner: int = survivors[0] if survivors.size() == 1 else 0
 	set_interactions_enabled(false)
 	controls.clear()
-	confirmed.emit("result", {"winner": winner, "vitals": vitals(), "revision": vitals_revision, "summary": {"elapsed": match_elapsed, "shots": match_shots, "cleared": cleared_ice, "total": maxi(35, cleared_ice)}})
+	confirmed.emit("result", {"winner": winner, "vitals": vitals(), "revision": vitals_revision, "summary": {"elapsed": match_elapsed, "shots": match_shots, "cleared": cleared_ice}})
 	clear_shots.call_deferred()

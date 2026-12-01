@@ -44,8 +44,12 @@ func run() -> void:
    proxy.take_damage(100)
    if not check(proxy.lives == 2 and proxy.position == expected[count][peers.find(peer)] and proxy.spawn_position == proxy.position, "Life loss retains round-specific assigned anchor"):
     return
-  for iteration in range(40):
-   combat.replace_brick(Vector2(0,0))
+  for brick in combat.get_children():
+   if brick is Combat.Brick and int(brick.get_meta("ice_id",-1)) >= 0:
+    brick.hit()
+  await process_frame
+  await process_frame
+  combat.retry_pending_ice()
   if not check(not tanks.extra_ice.is_empty(), "Replacement probe actually places ice"):
    return
   for at in tanks.extra_ice.values():
