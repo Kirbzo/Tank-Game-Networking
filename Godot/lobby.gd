@@ -286,9 +286,9 @@ func has_tank_room(id: String) -> bool:
 	return is_instance_valid(active_room) and active_room.game_id == id and active_room.has_method("receive_tank_state")
 
 @rpc("authority", "call_remote", "reliable")
-func tank_state(id: String, generation: int, state: String, positions: Dictionary) -> void:
+func tank_state(id: String, generation: int, state: String, positions: Dictionary, number := 0) -> void:
 	if not multiplayer.is_server() and has_tank_room(id):
-		active_room.receive_tank_state(generation, state, positions)
+		active_room.receive_tank_state(generation, state, positions, number)
 
 @rpc("any_peer", "call_remote", "reliable")
 func tank_ready(id: String, generation: int) -> void:

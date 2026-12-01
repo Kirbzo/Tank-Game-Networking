@@ -29,6 +29,8 @@ var aim_direction := Vector2.RIGHT
 var aim_pointer := Vector2.ZERO
 var fire_held := false
 var fire_sequence := 0
+var countdown_number := 0
+var countdown_deadline := 0
 
 func _ready() -> void:
 	super._ready()
@@ -71,6 +73,9 @@ func _ready() -> void:
 	vitals_panel.add_child(vitals_label)
 	update_connection_status()
 	aim_pointer = get_viewport().get_mouse_position()
+	var countdown_overlay := preload("res://scripts/room_overlay.gd").new()
+	countdown_overlay.room = self
+	$HUD.add_child(countdown_overlay)
 	if multiplayer.is_server():
 		prepare_preview.call_deferred()
 
@@ -100,6 +105,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if multiplayer.is_server() and phase == "preparing" and Time.get_ticks_msec() >= prepare_deadline:
 		cancel_start("Player readiness timed out. Reconnecting...")
+	if multiplayer.is_server() and phase == "countdown":
+		advance_countdown()
 	if not controls_active():
 		return
 	process_combat_input()
@@ -134,13 +141,15 @@ func request_start() -> void:
 	prepare_preview()
 
 func prepare_preview(preserve_positions := false, message := "") -> void:
-	if leaving or session_lobby == null or session_lobby.session == null or not multiplayer.is_server() or phase == "preparing" or phase == "running":
+	if leaving or session_lobby == null or session_lobby.session == null or not multiplayer.is_server() or phase in ["preparing", "running", "countdown"]:
 		return
 	if phase == "ready" and same_preview_members():
 		return
 	var previous: Dictionary = tank_world.positions.duplicate() if preserve_positions else {}
 	epoch += 1
 	phase = "preparing"
+	countdown_number = 0
+	artwork.process_mode = Node.PROCESS_MODE_INHERIT
 	session_lobby.set_match_started(false)
 	ready_peers = {1: true}
 	connection_event.hide()
@@ -180,27 +189,54 @@ func can_begin_game() -> bool:
 func begin_game() -> void:
 	if not can_begin_game():
 		return
-	# Preview projectiles cannot carry over into destructive gameplay.
-	combat.clear_shots()
-	combat.set_interactions_enabled(true)
-	fire_held = false
-	phase = "running"
+	# Reset the whole match using the existing roster/spawn assignment rules.
+	epoch += 1
+	tank_world = TankWorld.new()
+	for peer in player_names:
+		tank_world.add_player(peer)
+	reset_combat(true)
+	phase = "countdown"
+	countdown_number = 3
+	countdown_deadline = Time.get_ticks_msec() + 1000
 	session_lobby.set_match_started(true)
-	combat.process_mode = Node.PROCESS_MODE_INHERIT
+	artwork.apply_positions(tank_world.positions)
+	artwork.process_mode = Node.PROCESS_MODE_DISABLED
 	snapshot_elapsed = 0.0
-	session_lobby.tank_state.rpc(game_id, epoch, "running", tank_world.positions)
+	session_lobby.tank_state.rpc(game_id, epoch, "countdown", tank_world.positions, countdown_number)
 	update_connection_status()
 
-func receive_tank_state(generation: int, state: String, positions: Dictionary) -> void:
-	if generation < epoch or state not in ["waiting", "preparing", "ready", "running"]:
+func advance_countdown() -> void:
+	if Time.get_ticks_msec() < countdown_deadline:
+		return
+	countdown_number -= 1
+	if countdown_number > 0:
+		# Display every digit for a full second, even after a stalled host frame.
+		countdown_deadline = Time.get_ticks_msec() + 1000
+		session_lobby.tank_state.rpc(game_id, epoch, "countdown", tank_world.positions, countdown_number)
+	else:
+		phase = "running"
+		combat.set_interactions_enabled(true)
+		combat.process_mode = Node.PROCESS_MODE_INHERIT
+		artwork.process_mode = Node.PROCESS_MODE_INHERIT
+		fire_held = false
+		session_lobby.tank_state.rpc(game_id, epoch, "running", tank_world.positions)
+	update_connection_status()
+
+func receive_tank_state(generation: int, state: String, positions: Dictionary, number := 0) -> void:
+	if generation < epoch or state not in ["waiting", "preparing", "ready", "countdown", "running"]:
 		return
 	if state == "ready" and (phase != "preparing" or generation != epoch):
 		return
-	if state == "running" and (phase != "ready" or generation != epoch):
+	if state == "running" and (phase != "countdown" or generation != epoch):
 		return
+	if state == "countdown" and (number < 1 or number > 3 or (phase != "countdown" and phase != "ready")):
+		return
+	var entering_countdown := state == "countdown" and phase != "countdown"
 	epoch = generation
 	phase = state
-	if state == "preparing":
+	countdown_number = number if state == "countdown" else 0
+	artwork.process_mode = Node.PROCESS_MODE_DISABLED if state == "countdown" else Node.PROCESS_MODE_INHERIT
+	if state == "preparing" or entering_countdown:
 		tank_world = TankWorld.new()
 		tank_world.positions = positions.duplicate()
 		reset_combat(false)
@@ -210,7 +246,8 @@ func receive_tank_state(generation: int, state: String, positions: Dictionary) -
 		tank_view.display_bounds = TankWorld.CENTER_BOUNDS
 		# Assets and the room are already loaded; initialize prediction before acknowledging.
 		tank_view.receive(0, positions, {}, multiplayer.get_unique_id(), 1.0 / Engine.physics_ticks_per_second)
-		session_lobby.tank_ready.rpc_id(1, game_id, epoch)
+		if state == "preparing":
+			session_lobby.tank_ready.rpc_id(1, game_id, epoch)
 	elif state == "waiting":
 		reset_combat(false, false)
 	elif state == "running":
@@ -264,6 +301,8 @@ func update_connection_status() -> void:
 			status_message.text += "\nDuel finished"
 		elif phase == "preparing":
 			status_message.text += "\nWaiting for player readiness..."
+		elif phase == "countdown":
+			status_message.text += "\nGet ready..."
 		elif phase == "ready":
 			status_message.text += "\nMove and shoot - " + ("Waiting for another player" if player_names.size() == 1 else "Waiting for host to press Start Game")
 		else:
@@ -318,7 +357,7 @@ func refresh_world_members() -> void:
 	if multiplayer.is_server() and is_instance_valid(artwork) and not same_preview_members():
 		if is_instance_valid(combat):
 			combat.process_mode = Node.PROCESS_MODE_DISABLED
-		if phase in ["preparing", "running"]:
+		if phase in ["preparing", "running", "countdown"]:
 			phase = "waiting"
 		prepare_preview.call_deferred(true, connection_event.text)
 	sync_members()

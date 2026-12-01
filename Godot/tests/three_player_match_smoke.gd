@@ -68,6 +68,8 @@ func run() -> void:
 		return
 	var session = lobby.session
 	room.begin_game()
+	if not check(await until(func(): return room.phase == "running"), "Countdown completes before gameplay checks"):
+		return
 	if not check(room.phase == "running" and lobby.match_started(),"Three-player host Start"):
 		return
 	for animal in room.combat.moose:

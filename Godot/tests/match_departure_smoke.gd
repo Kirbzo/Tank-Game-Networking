@@ -81,7 +81,7 @@ func run() -> void:
 		quit()
 		return
 	room.begin_game()
-	if not check(await until(func(): return shared_count(desired_players())), "Running match shared"):
+	if not check(await until(func(): return room.phase == "running" and shared_count(desired_players())), "Running match shared"):
 		return
 	for animal in room.combat.moose:
 		animal.set_physics_process(false)

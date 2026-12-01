@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P122 and the next request is **P123**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P124 and the next request is **P125**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2710,3 +2710,29 @@ Actual prompt:
 > lets also include some logic that doesnt allow people to join before the host presses play again
 
 Associated status snapshot: S-2026-11-27-07. Finished matches keep admission locked through results until host Play Again. Notice explains required host action; authoritative stale-listing joins denied as well as fresh listings/Retry. Finished-player departure cannot implicitly reopen room; P121 unfinished-match solo waiting behavior preserved.13 current headless process checks PASS across admission/retry/rejoin, results departures, solo preview, duel/replay and UI. Commands/files/limits recorded in status.md. Prior uncommitted work preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges: **Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P123 - Inspect Rica spawning and start-timer logic
+
+Date: December 1, 2026.
+Time: 10:45:57 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Can you chech my current repo and look at the rica branch and check for a spawning and a start timer logic? Report back your findings here and continue to update the prompt log as you go.
+
+Associated status snapshot: S-2026-12-01-01. Fetched Rica and inspected matching local/remote db9c07e without changing checkout. Found centralized two-player safe spawns, Start resetting preview positions/combat, host-authoritative3-2-1 countdown with reliable state/epoch control, frozen actions/clock and overlay, plus shared pause and room-controls tests. Compared current4-player spawns/immediateStart and explained selective adaptation needed; Rica full-file replacement would regress newer logic. Prior Rica recorded runtime results distinguished from current source-only review; no engine tests or integration this request. Exact findings/locations/commands/limits recorded in status and chat; required logs updated only, protected docs/source/history preserved, no report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges: **Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P124 - Adapt match-start reset, countdown display and networking
+
+Date: December 1, 2026.
+Time: 10:56:01 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> lets start with the match-start reset, start timer, and presentation/networking portions. Then we can continue to the spawning logic and expand it to 4 players.
+
+Clarification asked: Should presentation/networking also include Rica's shared Pause/Resume controls, or only countdown display/synchronization? Actual answer:
+
+> Countdown display and synchronization only
+
+Associated status snapshot:S-2026-12-01-02. Selectively adapted fresh match reset, reliable host3-2-1 state and themed overlay to existing2-4player LAN; existing spawn layout retained for next step. Freeze authority/visuals/inputs/clocks until countdown completes; new epoch discards preview commands, protocol14 requires matching updated builds. Countdown departure cancels to safe preview, host loss follows current notice; newer running-departure/results/replay/admission behavior preserved.54 selected final process checks PASS including rendered four-player countdown, actual full3/4player matches, replays, departures/rejoin, contacts and admission locks. Initial shared test indentation error corrected and full matches rerun; commands/files/evidence/physical limits in status. Required logs only beyond scoped code/tests, no report docs/protected edits/commit/push. Prior work/history preserved. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.

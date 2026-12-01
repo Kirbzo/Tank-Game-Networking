@@ -180,7 +180,7 @@ func run() -> void:
 func local_checks() -> void:
 	enter_menu(false)
 	var old = load("res://discovery.gd").new()
-	old.protocol = "moooze-combined-12" # Previous build has three-player capacity.
+	old.protocol = "moooze-combined-13" # Previous build lacks the countdown state/RPC signature.
 	old.hosted_game = {"id": "OLD001", "port": 54321, "username": "OldMoose", "players": 1}
 	root.add_child(old)
 	old.advertise()

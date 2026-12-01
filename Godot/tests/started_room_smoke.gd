@@ -120,6 +120,8 @@ func run() -> void:
 		return
 	var room = lobby.active_room
 	room.begin_game()
+	if not check(await until(func(): return room.phase == "running"), "Countdown completes before gameplay checks"):
+		return
 	var epoch: int = room.epoch
 	var tick: int = room.tank_world.tick
 	if not check(room.phase == "running" and lobby.match_started(), "Host start closes room admission"):
