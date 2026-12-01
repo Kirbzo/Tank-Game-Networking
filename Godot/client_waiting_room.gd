@@ -31,6 +31,7 @@ var fire_held := false
 var fire_sequence := 0
 var countdown_number := 0
 var countdown_deadline := 0
+var player_hud: Panel
 
 func _ready() -> void:
 	super._ready()
@@ -71,6 +72,10 @@ func _ready() -> void:
 	vitals_label.custom_minimum_size.x = 280
 	vitals_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals_panel.add_child(vitals_label)
+	player_hud = preload("res://scripts/lan_player_hud.gd").new()
+	player_hud.name = "LANPlayerHUD"
+	$HUD/Overlay.add_child(player_hud)
+	$HUD/Overlay.move_child(player_hud, 0)
 	update_connection_status()
 	aim_pointer = get_viewport().get_mouse_position()
 	var countdown_overlay := preload("res://scripts/room_overlay.gd").new()
@@ -312,6 +317,18 @@ func update_connection_status() -> void:
 		bottom_start_button.disabled = not can_begin_game()
 	if is_instance_valid(vitals_panel):
 		vitals_panel.visible = phase in ["running", "finished"]
+	update_player_hud()
+
+func update_player_hud() -> void:
+	if not is_instance_valid(player_hud):
+		return
+	# Stage the new two-player presentation without truncating larger-room HUDs.
+	var compact := player_names.size() <= 2 and phase in ["countdown", "running", "finished"]
+	player_hud.update_players(player_names, duel_vitals, compact)
+	host_label.visible = not compact
+	status_message.visible = not compact
+	if compact:
+		vitals_panel.hide()
 
 func add_world_player(peer: int, player_name: String) -> void:
 	super.add_world_player(peer, player_name)
@@ -557,6 +574,7 @@ func apply_vitals(data: Dictionary) -> void:
 			artwork.contact_timers[peer] = float(values.protection)
 	if is_instance_valid(vitals_label):
 		vitals_label.text = "\n".join(lines)
+	update_player_hud()
 
 func show_duel_result(winner: int, summary: Dictionary = {}) -> void:
 	for marker in artwork.tank_markers.values():
