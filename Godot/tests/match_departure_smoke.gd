@@ -88,6 +88,9 @@ func run() -> void:
 		animal.position = Vector2(-1000, -1000)
 	var original_world = room.tank_world
 	var original_combat = room.combat
+	var round_anchors := {}
+	for peer in room.combat.proxies:
+		round_anchors[peer] = room.combat.proxies[peer].spawn_position
 	var session = lobby.session
 	var epoch: int = room.epoch
 	room.combat.proxies[1].health = 80
@@ -130,6 +133,8 @@ func run() -> void:
 			quit()
 			return
 		if not check(room.phase == "running" and lobby.session == session and room.epoch == epoch and room.tank_world == original_world and room.combat == original_combat and room.combat.proxies[1].health == 80 and room.combat.match_shots == shots and lobby.match_started(), "Departure preserves match, health, shots, epoch and admission lock"):
+			return
+		if not check(room.combat.proxies.keys().all(func(peer): return room.combat.proxies[peer].spawn_position == round_anchors[peer]), "Departure cannot remap surviving players to another count preset"):
 			return
 		if not check(not room.combat.proxies.has(departing) and not room.artwork.tank_markers.has(departing) and room.combat.bullets.values().all(func(bullet): return is_instance_valid(bullet.shooter)) and room.combat.moose.all(func(animal): return animal.tanks.size() == count), "Departing bodies, projectiles and hazard targets cleaned"):
 			return

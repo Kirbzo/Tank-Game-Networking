@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P128 and the next request is **P129**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P130 and the next request is **P131**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2793,3 +2793,25 @@ Clarifications and actual answers:
 - Healing indicator: keep or hide? **Hide it from the HUD**.
 
 Completed December 1, 2026, recording time 11:45:45 AM America/Regina. Adapted four-column Rica-style outlined/shrinking usernames with full tooltip, health/lives, heavy/shield/speed icons and numeric seconds, expiry/life-loss handling and Eliminated state. Healing effect/gameplay unchanged, only its header indicator hidden. Permanent background preserved and entries remain hidden in preview.21 selected final process checks PASS including two/three/four real peer HUD states and two/four graphical layouts; visual zero-width label issue corrected and fixture discovery isolation improved before final passes. Detailed commands/files/screenshots/limits in S-2026-12-01-06. No protected edits, new report docs, commit or push; user image preserved. Usage/cost remain Unavailable for the full request including all tool continuations.
+## P129 - Inspect new spawning image and propose implementation
+
+Date: December 1, 2026.
+Time: 11:57:46 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Now I need you to look at the MoozeTanks file and look at the new Spawning Logic image. Report back what you currently see and how you would implement it
+
+Associated status snapshot:S-2026-12-01-07. Viewed Spawning Logic for Tanks and Ice Blocks.jpeg and compared current authority/spawn/ice event code. Reported count-specific2/3/4spawn cells,35original ice, moose corners, per-block first Staggered Walls/second Center Cover/third retirement and wait-if-blocked rule. Proposed shared grid/masks, frozen round anchors,35logical block lifecycles with queued host-only placement, existing network events/snapshots and clean round reset; identified respawn timing, per-life anchors, powerup and statistics decisions. Planning only, no implementation/gameplay tests or new report docs; required logs updated, source/image/protected docs preserved, no commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P130 - Implement image player-spawn presets before ice decisions
+
+Date: December 1, 2026.
+Time: 12:18:27 PM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Lets start with implementing the spawn point of players then we can settle on the descisions for the ice blockcs. Update our current logic to do so.
+
+Associated status snapshot:S-2026-12-01-08. Implemented image's count-specific2/3/4player cells via shared grid conversion, host/join-order assignment and frozen round anchors; existing Start/reset, life respawn and waiting-room position preservation retained. Existing ice exclusion follows new anchors; ice layouts/lifecycle/decisions deferred. Corrected reported spawn-reset label attachment during frozen countdown and added regression assertion.46 selected final process checks PASS including exact geometry, actual life respawn,2/3/4 connected countdowns, four-player combat/replay/capacity, departures/rejoin and graphical inspection. Commands/files/evidence/physical limits in status. Prior planning/history preserved; no source/image/protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.

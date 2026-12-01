@@ -159,7 +159,7 @@ func prepare_preview(preserve_positions := false, message := "") -> void:
 	ready_peers = {1: true}
 	connection_event.hide()
 	prepare_deadline = Time.get_ticks_msec() + 10000
-	tank_world = TankWorld.new()
+	tank_world = TankWorld.new(player_names.size())
 	for peer in player_names:
 		tank_world.add_player(peer)
 		if previous.has(peer):
@@ -196,7 +196,7 @@ func begin_game() -> void:
 		return
 	# Reset the whole match using the existing roster/spawn assignment rules.
 	epoch += 1
-	tank_world = TankWorld.new()
+	tank_world = TankWorld.new(player_names.size())
 	for peer in player_names:
 		tank_world.add_player(peer)
 	reset_combat(true)
@@ -242,7 +242,7 @@ func receive_tank_state(generation: int, state: String, positions: Dictionary, n
 	countdown_number = number if state == "countdown" else 0
 	artwork.process_mode = Node.PROCESS_MODE_DISABLED if state == "countdown" else Node.PROCESS_MODE_INHERIT
 	if state == "preparing" or entering_countdown:
-		tank_world = TankWorld.new()
+		tank_world = TankWorld.new(player_names.size())
 		tank_world.positions = positions.duplicate()
 		reset_combat(false)
 		tank_view = View.new()
@@ -282,7 +282,7 @@ func cancel_start(reason: String) -> void:
 	phase = "waiting"
 	ready_peers.clear()
 	reset_combat(false, false)
-	tank_world = TankWorld.new()
+	tank_world = TankWorld.new(player_names.size())
 	for peer in player_names:
 		tank_world.add_player(peer)
 	artwork.apply_positions(tank_world.positions)

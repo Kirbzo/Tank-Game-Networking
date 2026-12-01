@@ -27,6 +27,11 @@ func observe() -> void:
 			stamp = Time.get_ticks_msec()
 		if digits.is_empty() or digits[-1] != room.countdown_number:
 			digits.append(room.countdown_number)
+		for peer in room.artwork.name_labels:
+			var label: Label = room.artwork.name_labels[peer]
+			var marker: Node2D = room.artwork.tank_markers[peer]
+			if absf(label.position.x + label.size.x / 2.0 - marker.position.x) > 0.1 or absf(label.position.y + 86 - marker.position.y) > 0.1:
+				frozen = false
 		var state := {"positions":room.tank_world.positions.duplicate(), "ice":room.artwork.ice_count}
 		if not sample.is_empty() and state != sample:
 			frozen = false
@@ -87,7 +92,7 @@ func run() -> void:
 	await fire_once()
 	var started := Time.get_ticks_msec()
 	room.begin_game()
-	var expected = room.TankWorld.new()
+	var expected = room.TankWorld.new(count)
 	for peer in room.player_names:
 		expected.add_player(peer)
 	if not check(room.phase == "countdown" and room.epoch > original_epoch and room.tank_world.positions == expected.positions and room.combat.bullets.is_empty() and room.combat.match_shots == 0 and lobby.match_started(), "Start resets all existing spawn slots, projectiles and stats and locks admission"):

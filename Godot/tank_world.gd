@@ -4,8 +4,27 @@ extends "res://room_world.gd"
 const TANK_SPEED := 235.0
 const HALF := Vector2(24, 24)
 const CENTER_BOUNDS := Rect2(136, 176, 1008, 512)
-# Rica's two central lanes, extended into a diamond for the third/fourth slots.
-const SPAWN_POINTS := [Vector2(440, 412), Vector2(840, 412), Vector2(640, 212), Vector2(640, 612)]
+const GRID_ORIGIN := Vector2(136, 172)
+const CELL_SIZE := Vector2(48, 40)
+# One-based column/row coordinates from the spawning reference image.
+const SPAWN_TILES := {
+	2: [Vector2i(3, 6), Vector2i(20, 6)],
+	3: [Vector2i(9, 2), Vector2i(4, 10), Vector2i(17, 12)],
+	4: [Vector2i(9, 2), Vector2i(20, 6), Vector2i(4, 9), Vector2i(13, 11)],
+}
+var spawn_points: Array[Vector2] = []
+
+func _init(player_count := 4) -> void:
+	spawn_points = spawn_points_for_count(player_count)
+
+static func cell_center(cell: Vector2i) -> Vector2:
+	return GRID_ORIGIN + Vector2(cell - Vector2i.ONE) * CELL_SIZE
+
+static func spawn_points_for_count(player_count: int) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for cell in SPAWN_TILES[clampi(player_count, 2, 4)]:
+		result.append(cell_center(cell))
+	return result
 var removed_ice: Dictionary = {}
 var extra_ice: Dictionary = {}
 var speed_multipliers: Dictionary = {}
@@ -47,10 +66,10 @@ static func ice_centers() -> Array[Vector2]:
 
 func add_player(peer: int) -> void:
 	if not positions.has(peer):
-		var preferred := 0 if peer == 1 else mini(positions.size(), SPAWN_POINTS.size() - 1)
-		var spawn: Vector2 = SPAWN_POINTS[preferred]
-		for offset in range(SPAWN_POINTS.size()):
-			var candidate: Vector2 = SPAWN_POINTS[(preferred + offset) % SPAWN_POINTS.size()]
+		var preferred := 0 if peer == 1 else mini(positions.size(), spawn_points.size() - 1)
+		var spawn: Vector2 = spawn_points[preferred]
+		for offset in range(spawn_points.size()):
+			var candidate: Vector2 = spawn_points[(preferred + offset) % spawn_points.size()]
 			if positions.values().all(func(at): return candidate.distance_to(at) >= 72.0):
 				spawn = candidate
 				break

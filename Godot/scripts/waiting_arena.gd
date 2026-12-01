@@ -14,7 +14,7 @@ var extra_ice_sprites: Dictionary = {}
 var contact_timers: Dictionary = {}
 var muzzle_flashes: Array[Dictionary] = []
 const TankVisual = preload("res://scripts/lan_tank_visual.gd")
-const SPAWN_POINTS = preload("res://tank_world.gd").SPAWN_POINTS
+const TankWorld = preload("res://tank_world.gd")
 const GUEST_TINTS := [Color(1.8, 0.65, 1.0), Color("#9aff7a"), Color("#ffb86b")]
 
 func _ready() -> void:
@@ -28,6 +28,8 @@ func apply_positions(positions: Dictionary) -> void:
 	for peer in positions:
 		if tank_markers.has(peer):
 			tank_markers[peer].position = positions[peer]
+	# Countdown freezes _process; labels must follow a spawn reset immediately.
+	update_name_labels()
 
 func add_brick(at: Vector2, reinforced: bool) -> void:
 	var sprite := Sprite2D.new()
@@ -103,7 +105,8 @@ func set_members(names: Dictionary) -> void:
 		var marker := TankVisual.new()
 		marker.player_number = 1 if peer == 1 else 2
 		marker.z_index = 3 # Client tanks remain visible over foliage/moose.
-		marker.position = SPAWN_POINTS[mini(tank_markers.size(), SPAWN_POINTS.size() - 1)]
+		var spawn_points := TankWorld.spawn_points_for_count(members.size())
+		marker.position = spawn_points[mini(tank_markers.size(), spawn_points.size() - 1)]
 		add_child(marker)
 		tank_markers[peer] = marker
 		var label := Label.new()

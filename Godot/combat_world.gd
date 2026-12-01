@@ -136,7 +136,7 @@ func replace_brick(previous_position: Vector2) -> void:
 			locations.append(Vector2(184 + column * 48, 212 + row * 40))
 	locations.shuffle()
 	for location in locations:
-		if location.distance_to(previous_position) < 96.0 or TankWorld.SPAWN_POINTS.any(func(spawn): return location.distance_to(spawn) < 90.0):
+		if location.distance_to(previous_position) < 96.0 or tanks.spawn_points.any(func(spawn): return location.distance_to(spawn) < 90.0):
 			continue
 		var clear := true
 		for proxy in proxies.values():
