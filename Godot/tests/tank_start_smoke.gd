@@ -106,6 +106,12 @@ func run() -> void:
 		for animal in room.combat.moose:
 			animal.set_physics_process(false)
 			animal.position = Vector2(-1000, -1000)
+		# Explicit collision-test lanes; production spawns are tested separately.
+		room.tank_world.positions[1] = Vector2(208,612)
+		room.tank_world.positions[lobby.multiplayer.get_peers()[0]] = Vector2(1072,612)
+	if not check(await until(func(): return room.tank_world.positions.get(1) == Vector2(208,612)), "Controlled movement lane synchronized"):
+		return
+	await create_timer(0.4).timeout # Publish the stationary fixture before movement begins.
 	key(KEY_W, true)
 	await create_timer(2.4).timeout
 	key(KEY_W, false)

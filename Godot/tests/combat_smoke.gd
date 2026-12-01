@@ -1,5 +1,10 @@
 extends "res://tests/combined_smoke.gd"
 ## Paired actual ENet test via application.tscn, Multiplayer lobby, Ready and Start.
+class CombatLaneSync extends Node:
+	var angles_ready := false
+	@rpc("any_peer", "call_remote", "reliable")
+	func checked_angles() -> void:
+		angles_ready = true
 func aim(at: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = lobby.active_room.artwork.to_global(at)
@@ -20,6 +25,9 @@ func fire_button(pressed: bool) -> void:
 
 func run() -> void:
 	var hosting := OS.get_cmdline_user_args().has("host")
+	var lane_sync := CombatLaneSync.new()
+	lane_sync.name = "CombatLaneSync"
+	root.add_child(lane_sync)
 	app = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(app)
 	current_scene = app
@@ -47,6 +55,13 @@ func run() -> void:
 		room.bottom_start_button.pressed.emit()
 	if not check(await until(func(): return room.phase == "running"), "Ready then Start"):
 		return
+	# Preserve the original projectile/contact lanes independently of spawn layout.
+	if hosting:
+		room.tank_world.positions[1] = Vector2(208,612)
+		room.tank_world.positions[lobby.multiplayer.get_peers()[0]] = Vector2(1072,612)
+	if not check(await until(func(): return room.tank_world.positions.get(1) == Vector2(208,612)), "Controlled combat lane synchronized"):
+		return
+	await create_timer(0.4).timeout # Allow remote interpolation to settle after fixture teleport.
 	var impacts: Array[Vector2] = []
 	room.combat_view.impact_confirmed.connect(func(at): impacts.append(at))
 	aim(Vector2(424, 532) if hosting else Vector2(1048, 532))
@@ -60,6 +75,11 @@ func run() -> void:
 	for member in room.player_names:
 		if not check(absf(angle_difference(room.artwork.tank_markers[member].get_node("Turret").rotation, expected_host if member == 1 else expected_guest)) < 0.01, "Both turret directions synchronized"):
 			return
+	if hosting:
+		if not check(await until(func(): return lane_sync.angles_ready), "Both peers inspect aim before contact fixture advances"):
+			return
+	else:
+		lane_sync.checked_angles.rpc_id(1)
 	if not check(room.tank_world.removed_ice.has(17) and room.tank_world.removed_ice.has(31), "Same named ice objects destroyed"):
 		return
 	if not check(await until(func(): return room.combat_view.animals.size() == 4 and room.combat_view.animals[1].position != Vector2(1114, 206), 3.0), "Both screens receive roaming moose positions"):
