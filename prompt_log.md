@@ -3337,3 +3337,73 @@ Actual prompt:
 Associated status snapshot: S-2026-11-24-03. Resumed the existing overlay without discarding it. Completed all seven requested changes. Godot 4.7.2 paired headless and graphical controls tests, native mouse clicks, countdown cancellation/host loss, readiness/rejoin, combat, both duel winner/replay paths, power-ups, body contacts, menu lifecycle, result UI and prediction regressions passed. Source/protected files unchanged; physical two-device and performance acceptance remain unverified. Exact commands, initial failures/fixes and file scope are recorded in the associated status snapshot; no additional report document, commit or push.
 
 Input tokens, cached input tokens, output tokens, model, usage source, cached-input inclusion and estimated monetary cost: **Unavailable**; reliable complete-request telemetry and applicable rates are unavailable.
+
+
+## P119 - Current client Game Room, player HUD and power-ups
+
+Date: December 1, 2026.
+Time: 10:43:01 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt (formatting escapes normalized):
+
+> On my `rica` branch, bring the updated Game Room design, logo, and power-up rules from https://github.com/AnnMaxine/Moooze-Tanks-Repository into both solo and multiplayer. Use the attached screenshot as the visual reference for the player HUD.
+>
+> Read AGENTS.md, confirm the target branch is `rica`, and check the working tree so you preserve my existing changes. Fetch the latest client changes and identify the branch and commit containing the updated Game Room and power-ups. Compare them with the scenes and scripts actually used by Solo, Host, and Join on my branch.
+>
+> 1. Game Room design
+> Bring over the client’s updated Game Room visuals, exact logo, and required assets. Adapt them to the existing solo and multiplayer scenes. Preserve the multiplayer signals, input handling, and host-controlled gameplay.
+>
+> 2. Top player HUD
+> Use the screenshot’s compact blue panel, white text, and three-row layout in both modes:
+> - Row 1: Actual player name and game mode (Solo or Multiplayer).
+> - Row 2: Current health and remaining lives, side by side.
+> - Row 3: “Power-up: [active power-up logo]” or “Power-up: None.”
+>
+> Improve readability with consistent left alignment, a little more padding, and a legible power-up line. Keep the HUD clear of the Game Room logo and remove Pause button for the multiplayer. Remove any duplicate health and lives display from the bottom-right corner. Use live gameplay values. In multiplayer, the host and guest must each see their own name, health, lives, and power-up.
+>
+> 3. Power-up behavior
+> Inspect the client scripts for each power-up’s pickup conditions, activation, effect, duration, and removal rules wherever applicable. Match that behavior in solo and multiplayer, sharing the rule logic where practical. In multiplayer, let the host validate and award each pickup and sync the result to all players. If two tanks reach the same pickup together, award it once. When an effect ends, update both gameplay and the affected player’s HUD.
+>
+> 4. Scope
+> Preserve the existing Solo, Host, Join, host-only Start, countdown, movement, shooting, and moose behavior. Leave arena layouts and ice respawns for the next task.
+>
+> 5. Verification
+> Run Solo through its normal menu, then run a host and guest through Host → Join → Start. Check the logo and HUD in both modes. Use different multiplayer names so it’s clear whose stats each window shows. Verify that taking damage updates the correct HUD, that a guest can collect and use a power-up, and that both peers see the pickup disappear. Check the simultaneous-pickup case and effect expiry where applicable.
+>
+> Summarize the source commit, what you integrated, which power-ups you verified, and anything you couldn’t test. Keep the summary in chat. Do not push or create a separate report.
+
+Attachment: supplied compact blue/white three-row HUD screenshot.
+
+Associated status snapshot: S-2026-12-01-01. Confirmed clean rica, fetched client main 11ced92dee711110d266c28cd44470cd72a30f47, adapted existing exact artwork/logo, shared own-player HUD, and current three power-up rules. Graphical Solo and named host/guest checks and gameplay regressions passed. Source awards hidden ice rewards to the shooter; it has no ground/tank-overlap pickup. Physical two-device acceptance remains unverified. No separate report, commit or push.
+
+Input tokens, cached input tokens, output tokens, model, usage source, cached-input inclusion and estimated/actual monetary cost: **Unavailable**; reliable complete-request usage records and applicable pricing were not available. No prompt-only estimate or historical backfill.
+
+
+## P120 - Continuous client icy Game Room header correction
+
+Date: December 1, 2026.
+Time: 10:53:50 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt (formatting escapes normalized):
+
+> Correct the Game Room header styling from the previous task on my `rica` branch. The small player-stats screenshot I provided was only a reference for the order of the information. The visual reference is the actual Game Room header in AnnMaxine/Moooze-Tanks-Repository.
+>
+> Inspect the client’s original Game Room scene, header assets, and theme alongside the current Solo and multiplayer scenes. Update the running scenes as follows:
+>
+> 1. Use the client’s icy blue header as one continuous frame in both modes. Keep the updated logo on the left. Remove the separate opaque blue rectangle behind the player stats so the header artwork and border run continuously behind them. Build the stats with live Godot labels inside the header layout.
+>
+> 2. Beside the logo, show the local player’s name on the first line, health and lives together on the second, and the current power-up on the third. Match the client header’s typography, colors, and spacing. Give the name the strongest emphasis and keep all three lines readable.
+>
+> 3. In Solo, keep the score, timer, ice count, shots, and Pause button in their existing header areas. In multiplayer, use the same header frame and player-stat styling, with room for the host name, connected-player count, and waiting status before the match. Keep Back, Start, and Pause working wherever they currently apply.
+>
+> 4. Make this a visual correction only. Preserve the live HUD values, power-up rules, multiplayer sync, and arena behavior from the previous task.
+>
+> Run Solo and a host–guest match. Show me screenshots of the actual Solo header, multiplayer waiting header, and multiplayer in-game header in chat so I can review them. Check that the icy border is continuous, longer player names fit, and no labels overlap the logo or buttons. Do not push or create a separate report.
+>
+> **Score, match timer, ice remaining, and shots fired are Solo-only.** Keep all four in the Solo header. In multiplayer, remove that entire stats block from both the waiting room and the active match for the host and every guest. Let the header layout reclaim the space so there’s no empty panel. Keep the local player’s name, health, lives, and power-up visible. The existing 3‑2‑1 start countdown should still play when the host starts the match.
+
+Associated status snapshot: S-2026-12-01-02. Visual correction to P119 on rica, preserving existing uncommitted changes. Restored continuous client menu_panel.svg frame behind transparent live player labels; emphasized name and retained source colors. Multiplayer uses the same frame with room information instead of Solo-only stats. Graphical Solo and actual host/guest waiting/match captures with longer names passed; countdown/control regression passed. Screenshots shown in chat; no report, commit or push.
+
+Input tokens, cached input tokens, output tokens, model, usage source, cached-input inclusion and monetary cost: **Unavailable**; reliable complete-request accounting and applicable rates unavailable.

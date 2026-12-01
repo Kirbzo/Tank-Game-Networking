@@ -44,16 +44,31 @@ static func ice_centers() -> Array[Vector2]:
 	return result
 
 static func spawn_position(peer: int) -> Vector2:
-	# Clear central lanes, over 330 pixels from the nearest moose corner.
-	return Vector2(440, 412) if peer == 1 else Vector2(840, 412)
+	return preload("res://scripts/ffa_arena.gd").spawns(2)[0 if peer == 1 else 1]
+
+func arrange_spawns() -> void:
+	var peers := positions.keys()
+	peers.sort()
+	var starts := preload("res://scripts/ffa_arena.gd").spawns(peers.size())
+	for i in range(peers.size()):
+		positions[peers[i]] = starts[i]
+		directions[peers[i]] = Vector2.ZERO
 
 func add_player(peer: int) -> void:
 	if not positions.has(peer):
-		positions[peer] = spawn_position(peer)
+		positions[peer] = Vector2.ZERO
 		directions[peer] = Vector2.ZERO
+		arrange_spawns()
+
+func accept_input(peer: int, direction: Vector2, now: int, sequence := -1) -> bool:
+	if inactive_peers.has(peer):
+		return false
+	return super.accept_input(peer, direction, now, sequence)
 
 func step(delta: float, now: int) -> void:
 	for peer in positions:
+		if inactive_peers.has(peer):
+			continue
 		contact_cooldowns[peer] = maxf(0.0, float(contact_cooldowns.get(peer, 0.0)) - delta)
 		var direction: Vector2 = directions[peer]
 		if now - int(input_times.get(peer, -INPUT_TIMEOUT_MS)) > INPUT_TIMEOUT_MS:
@@ -78,6 +93,8 @@ func move_current(at: Vector2, direction: Vector2, delta: float) -> Vector2:
 	return move_tank(at, direction, delta, removed_ice, extra_ice)
 
 func predict_movement(at: Vector2, direction: Vector2, delta: float) -> Vector2:
+	if inactive_peers.has(prediction_peer):
+		return at
 	return move_body(prediction_peer, at, direction.limit_length() * TANK_SPEED * clampf(float(speed_multipliers.get(prediction_peer, 1.0)), 1.0, 1.5) * delta).position
 
 func move_body(peer: int, at: Vector2, motion: Vector2) -> Dictionary:
@@ -140,7 +157,7 @@ static func move_tank(at: Vector2, direction: Vector2, delta: float, destroyed: 
 			centers[id] = initial[id]
 		centers.merge(extra, true)
 		for id in centers:
-			if destroyed.has(id):
+			if destroyed.has(id) and not extra.has(id):
 				continue
 			var center: Vector2 = centers[id]
 			var extent := Vector2(24, 20) + HALF

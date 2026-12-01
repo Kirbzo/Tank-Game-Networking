@@ -22,6 +22,8 @@ var winner_number := 0
 var defeat_delay := 0.0
 var ui: CanvasLayer
 var panel: Control
+var player_hud: Panel
+var player_name := "Player 1"
 var hud: Label
 var hud_root: Panel
 var hud_stats: Label
@@ -308,14 +310,13 @@ func show_powerup_help() -> void:
 	var box := overlay()
 	label_in(box, "POWER-UPS", 40, MINT)
 	label_in(box, "Break ice to reveal a hidden reward for the shooter.", 19)
-	label_in(box, "HEAVY - 30 seconds", 23, Powerups.COLORS.heavy)
+	label_in(box, "HEAVY - 10 seconds", 23, Powerups.COLORS.heavy)
 	label_in(box, "Unlimited heavy shots deal 40 tank damage in duels.\nA hit on ice blasts nearby destructible blocks.", 18)
-	label_in(box, "SHIELD - 30 seconds", 23, Powerups.COLORS.shield)
-	label_in(box, "A green shield blocks tank and moose damage.", 18)
-	label_in(box, "SPEED - 30 seconds", 23, Powerups.COLORS.speed)
+	label_in(box, "SHIELD - 7 seconds", 23, Powerups.COLORS.shield)
+	label_in(box, "A green shield blocks tank and moose damage. Heavy hits remove 2 seconds.", 18)
+	label_in(box, "SPEED - 10 seconds", 23, Powerups.COLORS.speed)
 	label_in(box, "Move 50% faster. Walls still block you; LAN tanks stay solid.", 18)
-	label_in(box, "HEALTH", 23, Powerups.COLORS.health)
-	label_in(box, "Restore up to 35 health, with 30 seconds of recovery feedback.\nNo extra lives. Repeated rewards refresh their timers.\nLosing a life clears effects. Circular rings show time remaining.", 18)
+	label_in(box, "Shoot hidden reward ice to activate a power-up immediately.\nRepeated rewards refresh timers; losing a life clears effects.", 18)
 	button_in(box, "Field Guide", show_help)
 	button_in(box, "Main Menu", show_menu).grab_focus()
 
@@ -405,14 +406,14 @@ func build_hud() -> void:
 	hud_root = Panel.new()
 	hud_root.name = "GameplayHUD"
 	hud_root.position = Vector2(64, 8)
-	hud_root.size = Vector2(1152, 78)
+	hud_root.size = Vector2(1152, 88)
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_theme_stylebox_override("panel", card_style())
 	ui.add_child(hud_root)
 	var logo := TextureRect.new()
 	logo.name = "MooseTankLogo"
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.texture = preload("res://assets/hud_logo.png")
+	logo.texture = preload("res://assets/menu_logo.png")
 	logo.position = Vector2(8, 1)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.size = Vector2(90, 60)
@@ -430,7 +431,7 @@ func build_hud() -> void:
 	hud.add_theme_color_override("font_color", CREAM)
 	hud_root.add_child(hud)
 	hud_stats = Label.new()
-	hud_stats.position = Vector2(550, 12)
+	hud_stats.position = Vector2(490, 12)
 	hud_stats.add_theme_font_size_override("font_size", 17)
 	hud_stats.add_theme_color_override("font_color", Color("#ffd890"))
 	hud_root.add_child(hud_stats)
@@ -440,6 +441,12 @@ func build_hud() -> void:
 	hud_powerups.add_theme_font_size_override("font_size", 12)
 	hud_powerups.add_theme_color_override("font_color", CREAM)
 	hud_root.add_child(hud_powerups)
+	if not local_coop:
+		hud.hide()
+		hud_powerups.hide()
+		player_hud = preload("res://scripts/player_hud.gd").new()
+		hud_root.add_child(player_hud)
+		player_hud.position = Vector2(118, 0)
 	pause_button = Button.new()
 	pause_button.theme = get_meta("ui_theme")
 	pause_button.focus_mode = Control.FOCUS_NONE
@@ -454,7 +461,7 @@ func add_brick(at: Vector2, reinforced: bool, replacement: bool = false) -> void
 	var brick := Brick.new()
 	brick.position = at
 	brick.reinforced = reinforced
-	# Eight hidden rewards, two of each type, spread across the four clusters.
+	# Eight hidden rewards across three types, spread across the four clusters.
 	if replacement:
 		if randf() < 8.0 / 35.0:
 			brick.powerup = Powerups.TYPES.pick_random()
@@ -527,6 +534,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func update_hud() -> void:
+	if is_instance_valid(player_hud) and is_instance_valid(player):
+		player_hud.update_player(player_name, "Solo", {"health": player.health, "lives": player.lives, "heavy": player.heavy_time, "shield": player.shield_time, "speed": player.speed_time})
 	if is_instance_valid(hud_powerups):
 		hud_powerups.text = "P1: " + player.powerup_status()
 		if local_coop and is_instance_valid(player_two):
@@ -763,9 +772,9 @@ func on_heavy_impact(at: Vector2, shooter: Node) -> void:
 
 
 func draw_border_grass() -> void:
-	for i in range(85):
+	for i in range(70):
 		for bottom in [false, true]:
-			draw_grass_tuft(Vector2(18 + i * 15, (754 if bottom else 150) + (i % 3) * 2), i)
+			draw_grass_tuft(Vector2(120 + i * 15, (754 if bottom else 150) + (i % 3) * 2), i)
 	for i in range(43):
 		for right in [false, true]:
 			draw_grass_tuft(Vector2(1170 if right else 110, 164 + i * 13), i)

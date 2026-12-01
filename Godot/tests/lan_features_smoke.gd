@@ -87,7 +87,7 @@ func run() -> void:
 	for animal in room.combat.moose:
 		animal.set_physics_process(false)
 	var proxy = room.combat.proxies[guest]
-	for kind in ["heavy", "shield", "speed", "health"]:
+	for kind in ["heavy", "shield", "speed"]:
 		proxy.clear_powerups()
 		proxy.take_damage(40 if proxy.health == 100 else 0)
 		var brick = marked(kind)
@@ -97,14 +97,12 @@ func run() -> void:
 		room.tank_world.positions[1] = Vector2(950, 640)
 		await create_timer(0.25).timeout
 		probe.fire.rpc_id(guest, brick.position)
-		var effect: String = "recovery" if kind == "health" else kind
-		if not check(await until(func(): return float(probe.observed.get("vitals", {}).get(guest, {}).get(effect, 0.0)) > 28.0, 3.0), "Guest real projectile receives " + kind + " from host"):
+		var effect: String = kind
+		if not check(await until(func(): return float(probe.observed.get("vitals", {}).get(guest, {}).get(effect, 0.0)) > (5.0 if kind == "shield" else 8.0), 3.0), "Guest real projectile receives " + kind + " from host"):
 			return
 		if not check(room.combat.proxies[1].powerup_status() == "No power-up", "Reward stays with shooter"):
 			return
 		if not check(await until(func(): return not probe.observed.get("extra", {}).is_empty() and probe.observed.extra == room.tank_world.extra_ice), "Replacement positions converge on both peers"):
-			return
-		if kind == "health" and not check(proxy.health == 95, "Health restores 35 without adding lives"):
 			return
 	proxy.clear_powerups()
 	proxy.apply_powerup("heavy")
@@ -136,7 +134,7 @@ func run() -> void:
 	proxy.clear_powerups()
 	proxy.apply_powerup("shield")
 	var health: int = proxy.health
-	proxy.take_projectile_hit(40)
+	proxy.take_projectile_hit(40, true)
 	if not check(proxy.health == health, "Host shield rejects heavy damage"):
 		return
 	proxy.clear_powerups()

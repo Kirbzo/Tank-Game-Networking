@@ -145,10 +145,10 @@ func refresh_session_players() -> void:
 func update_session_feedback() -> bool:
 	if session == null or joining:
 		return false
-	var explanation := " Host and Join are disabled while in a session. Game start is not implemented."
+	var explanation := " Host and Join are disabled while in a session."
 	if not discovery.hosted_game.is_empty():
 		var players := 1 + multiplayer.get_peers().size()
-		feedback.text = "Hosting game %s. Players: %d/2. %s" % [discovery.hosted_game["id"], players, "Client connected." if players == 2 else "Waiting for a client."] + explanation
+		feedback.text = "Hosting game %s. Players: %d/4. %s" % [discovery.hosted_game["id"], players, "Players connected." if players >= 2 else "Waiting for players."] + explanation
 	elif not connected_game_id.is_empty():
 		feedback.text = "Connected to game %s. Waiting in the lobby." % connected_game_id + explanation
 	else:
@@ -214,7 +214,15 @@ func open_connected_room() -> void:
 func room_ready(player_name: String) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if multiplayer.is_server() and is_instance_valid(active_room) and multiplayer.get_peers().has(sender):
+		if active_room.has_method("match_locked") and active_room.match_locked():
+			match_join_rejected.rpc_id(sender)
+			return
 		active_room.add_world_player(sender, discovery.clean_username(player_name))
+
+@rpc("authority", "call_remote", "reliable")
+func match_join_rejected() -> void:
+	if not multiplayer.is_server():
+		show_connection_notice("Match in progress", "This round's roster is locked. Rejoining cannot restore lives.", "Wait for the host to open the next round.")
 
 @rpc("authority", "call_remote", "reliable")
 func room_names(id: String, names: Dictionary) -> void:
@@ -352,7 +360,7 @@ func host_game() -> void:
 	open_connected_room()
 
 func create_host_session() -> Error:
-	return session.create_server(0, 1)
+	return session.create_server(0, 3)
 
 func generate_session_id() -> String:
 	var id := ""
@@ -373,9 +381,9 @@ func refresh_games() -> void:
 	for id in ids:
 		listed_ids.append(str(id))
 		var players: int = entries[id].get("players", 0)
-		var count := "%d/2 players" % players if players > 0 else "?/2 players"
-		if players == 2:
-			count = "2/2 · Full"
+		var count := "%d/4 players" % players if players > 0 else "?/4 players"
+		if players == 4:
+			count = "4/4 · Full"
 		game_list.add_item("%s  |  %s  |  %s" % [id, entries[id].get("username", "UnknownHost"), count])
 		if id == selected:
 			game_list.select(game_list.item_count - 1)
@@ -389,7 +397,7 @@ func refresh_games() -> void:
 	if not room_return_message.is_empty() and session == null:
 		feedback.text = room_return_message
 	update_join_button()
-	# A live 2/2 update can include this connecting player: wait for success/failure.
+	# A live 4/4 update can include this connecting player: wait for success/failure.
 	if not joining and session == null and joining_screen != null and joining_screen.visible:
 		if room_is_full():
 			show_room_full()
@@ -542,7 +550,7 @@ func join_server_disconnected() -> void:
 func room_is_full() -> bool:
 	# A cached retry target alone cannot prove that a room is still full.
 	var listing: Dictionary = discovery.games.get(join_target.get("id", ""), {})
-	return not listing.is_empty() and listing.get("players", 0) == 2 and Time.get_ticks_msec() - int(listing.get("seen", -Discovery.EXPIRY_MS - 1)) <= Discovery.EXPIRY_MS
+	return not listing.is_empty() and listing.get("players", 0) >= 4 and Time.get_ticks_msec() - int(listing.get("seen", -Discovery.EXPIRY_MS - 1)) <= Discovery.EXPIRY_MS
 
 func show_room_full() -> void:
 	# A successful connection takes precedence over a late discovery update.
@@ -550,7 +558,7 @@ func show_room_full() -> void:
 		return
 	if session != null and session.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		return
-	show_connection_notice("Room Full", "This room already has two players.", "Return to the lobby to choose another room.")
+	show_connection_notice("Room Full", "This room already has four players.", "Return to the lobby to choose another room.")
 
 func show_disconnected() -> void:
 	show_connection_notice("Disconnected", "The host disconnected or closed the room.", "Return to the lobby to join another room.")

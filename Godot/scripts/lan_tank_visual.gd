@@ -50,7 +50,6 @@ func apply_vitals(values: Dictionary) -> void:
 	heavy_time = float(values.get("heavy", 0.0))
 	shield_time = float(values.get("shield", 0.0))
 	speed_time = float(values.get("speed", 0.0))
-	recovery_time = float(values.get("recovery", 0.0))
 	update_vitals_display()
 
 func reset_visuals() -> void:

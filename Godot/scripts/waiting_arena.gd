@@ -59,6 +59,7 @@ func remove_ice(id: int) -> void:
 
 func spawn_ice(id: int, at: Vector2) -> void:
 	if extra_ice_sprites.has(id):
+		extra_ice_sprites[id].position = at
 		return
 	var sprite := Sprite2D.new()
 	sprite.texture = ICE
@@ -172,9 +173,9 @@ func _draw() -> void:
 		draw_circle(flash.position, 8, Color("#eefaff"))
 
 func draw_border_grass() -> void:
-	for i in range(85):
+	for i in range(70):
 		for bottom in [false, true]:
-			draw_grass_tuft(Vector2(18 + i * 15, (754 if bottom else 150) + (i % 3) * 2), i)
+			draw_grass_tuft(Vector2(120 + i * 15, (754 if bottom else 150) + (i % 3) * 2), i)
 	for i in range(43):
 		for right in [false, true]:
 			draw_grass_tuft(Vector2(1170 if right else 110, 164 + i * 13), i)

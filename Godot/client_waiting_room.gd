@@ -33,6 +33,10 @@ var countdown_deadline := 0
 var resume_phase := "running"
 var room_overlay: Control
 var room_logo: TextureRect
+var player_hud: Panel
+var player_huds: Dictionary = {}
+var round_locked := false
+var header_frame: Panel
 
 func _ready() -> void:
 	super._ready()
@@ -103,12 +107,14 @@ func _physics_process(delta: float) -> void:
 			apply_combat_snapshot(tank_world.tick, state)
 			session_lobby.combat_snapshot.rpc(game_id, epoch, tank_world.tick, var_to_bytes(state).compress(FileAccess.COMPRESSION_DEFLATE))
 	else:
-		var sequence := tank_view.predict(movement_direction(), delta)
+		var direction := movement_direction() if duel_vitals.get(multiplayer.get_unique_id(), {}).get("active", true) else Vector2.ZERO
+		var sequence := tank_view.predict(direction, delta)
 		if sequence > 0:
-			session_lobby.tank_input.rpc_id(1, game_id, epoch, movement_direction(), sequence)
+			session_lobby.tank_input.rpc_id(1, game_id, epoch, direction, sequence)
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	update_player_huds()
 	if controls_active() and not leaving and session_lobby.session != null and not multiplayer.is_server():
 		artwork.apply_positions(tank_view.advance(delta, Engine.get_physics_interpolation_fraction()))
 
@@ -125,6 +131,8 @@ func prepare_preview(preserve_positions := false, message := "") -> void:
 		return
 	if phase == "ready" and same_preview_members():
 		return
+	round_locked = false
+	super.refresh_world_members()
 	var previous: Dictionary = tank_world.positions.duplicate() if preserve_positions else {}
 	epoch += 1
 	phase = "preparing"
@@ -155,19 +163,21 @@ func acknowledge_ready(peer: int, generation: int) -> void:
 	if phase != "preparing" or generation != epoch or not player_names.has(peer) or not multiplayer.get_peers().has(peer):
 		return
 	ready_peers[peer] = true
-	if ready_peers.size() == 2 and player_names.size() == 2:
+	if ready_peers.size() == player_names.size() and player_names.size() >= 2:
 		publish_control("ready")
 
 func can_begin_game() -> bool:
-	return not leaving and session_lobby != null and session_lobby.session != null and multiplayer.is_server() and phase == "ready" and ready_peers.size() == 2 and player_names.size() == 2 and multiplayer.get_peers().size() == 1
+	return not leaving and session_lobby != null and session_lobby.session != null and multiplayer.is_server() and phase == "ready" and ready_peers.size() == player_names.size() and player_names.size() >= 2 and multiplayer.get_peers().size() == player_names.size() - 1
 
 func begin_game() -> void:
 	if not can_begin_game():
 		return
-	# A fresh authoritative arena prevents preview shots/positions carrying into Start.
-	for peer in tank_world.positions:
-		tank_world.positions[peer] = TankWorld.spawn_position(peer)
-		tank_world.directions[peer] = Vector2.ZERO
+	# Start every round on the Original layout for the actual roster.
+	round_locked = true
+	tank_world.arrange_spawns()
+	tank_world.removed_ice.clear()
+	tank_world.extra_ice.clear()
+	tank_world.inactive_peers.clear()
 	tank_world.hit_push.clear()
 	tank_world.bounce_push.clear()
 	reset_combat(true)
@@ -226,6 +236,8 @@ func receive_control(generation: int, revision: int, next_phase: String, number:
 	epoch = generation
 	control_revision = revision
 	phase = next_phase
+	if phase == "countdown":
+		round_locked = true
 	countdown_number = number if phase == "countdown" else 0
 	fire_held = false
 	# Freeze at the host's exact boundary, discarding pre-pause prediction/interpolation.
@@ -258,6 +270,35 @@ func set_gameplay_processing(enabled: bool) -> void:
 			voice.stream_paused = not enabled
 
 func configure_room_hud() -> void:
+	settings_button.hide()
+	header_frame = Panel.new()
+	header_frame.name = "GameplayHeader"
+	header_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header_frame.add_theme_stylebox_override("panel", preload("res://scripts/player_hud.gd").header_style())
+	$HUD/Overlay.add_child(header_frame)
+	$HUD/Overlay.move_child(header_frame, 0)
+	header_frame.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	header_frame.offset_left = 64
+	header_frame.offset_right = -64
+	header_frame.offset_top = 8
+	header_frame.offset_bottom = 96
+	leave_button.position = Vector2(8, 40)
+	leave_button.size = Vector2(48, 48)
+	fps_label.add_theme_font_size_override("font_size", 12)
+	fps_label.position = Vector2(8, 12)
+	fps_label.size = Vector2(52, 20)
+	host_label.hide()
+	status_message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	status_message.offset_left = -300
+	status_message.offset_right = 300
+	status_message.offset_top = -210
+	status_message.offset_bottom = -155
+	connection_event.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	connection_event.offset_left = -400
+	connection_event.offset_right = 400
+	connection_event.offset_top = -100
+	connection_event.offset_bottom = -72
+	update_player_huds()
 	settings_button.text = "Pause"
 	settings_button.tooltip_text = "Pause the game for both players"
 	settings_button.add_theme_font_size_override("font_size", 20)
@@ -281,13 +322,13 @@ func configure_room_hud() -> void:
 	settings_back_button.text = "Resume"
 	room_logo = TextureRect.new()
 	room_logo.name = "RoomLogo"
-	room_logo.texture = preload("res://assets/hud_logo.png")
+	room_logo.texture = preload("res://assets/menu_logo.png")
 	room_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	room_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	room_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$HUD/Overlay.add_child(room_logo)
-	room_logo.position = Vector2(120, 8)
-	room_logo.size = Vector2(92, 76)
+	header_frame.add_child(room_logo)
+	room_logo.position = Vector2(8, 4)
+	room_logo.size = Vector2(90, 76)
 	room_overlay = preload("res://scripts/room_overlay.gd").new()
 	room_overlay.name = "RoomOverlay"
 	room_overlay.room = self
@@ -334,7 +375,7 @@ func accept_tank_input(peer: int, generation: int, direction: Vector2, sequence:
 		tank_world.accept_input(peer, direction, Time.get_ticks_msec(), sequence)
 
 func receive_tank_snapshot(generation: int, tick: int, positions: Dictionary, acknowledgements: Dictionary) -> void:
-	if not controls_active() or generation != epoch or positions.size() != 2:
+	if not controls_active() or generation != epoch or positions.size() != player_names.size():
 		return
 	if tick <= tank_view.latest_tick:
 		return
@@ -365,10 +406,12 @@ func _draw() -> void:
 
 func update_connection_status() -> void:
 	super.update_connection_status()
+	status_message.text = "%d/4 players connected" % (1 + multiplayer.get_peers().size())
+	status_message.visible = phase in ["waiting", "preparing", "ready"]
 	$HUD/Overlay/GameIdPanel.visible = phase in ["waiting", "preparing", "ready"]
 	if session_lobby != null:
 		if phase == "finished":
-			status_message.text += "\nDuel finished"
+			status_message.text += "\nFree-for-all finished"
 		elif phase == "preparing":
 			status_message.text += "\nWaiting for player readiness..."
 		elif phase == "ready":
@@ -386,14 +429,25 @@ func add_world_player(peer: int, player_name: String) -> void:
 	if is_instance_valid(artwork) and multiplayer.is_server() and not same_preview_members():
 		if phase == "paused" and resume_phase == "ready":
 			phase = "waiting"
-		if phase in ["ready", "waiting"]:
+		if phase in ["ready", "waiting", "preparing"]:
+			phase = "waiting"
 			prepare_preview.call_deferred(true)
 
 func receive_names(names: Dictionary) -> void:
 	super.receive_names(names)
 	sync_members()
 
+func match_locked() -> bool:
+	return round_locked
+
 func refresh_world_members() -> void:
+	if multiplayer.is_server() and round_locked:
+		# Retain the round roster and its final stats; departure forfeits, never resets.
+		if is_instance_valid(combat) and phase in ["running", "paused", "countdown"]:
+			for peer in player_names:
+				if peer != 1 and not multiplayer.get_peers().has(peer):
+					combat.forfeit(peer)
+		return
 	super.refresh_world_members()
 	if multiplayer.is_server() and is_instance_valid(artwork) and not same_preview_members():
 		if is_instance_valid(combat):
@@ -404,6 +458,36 @@ func refresh_world_members() -> void:
 		countdown_number = 0
 		prepare_preview.call_deferred(true, connection_event.text)
 	sync_members()
+
+func update_player_huds() -> void:
+	if not is_instance_valid(header_frame):
+		return
+	var peers := player_names.keys()
+	peers.sort()
+	for peer in player_huds.keys():
+		if not player_names.has(peer):
+			player_huds[peer].free()
+			player_huds.erase(peer)
+	var width := (header_frame.size.x - 130.0) / maxf(2.0, peers.size())
+	for i in range(peers.size()):
+		var peer: int = peers[i]
+		if not player_huds.has(peer):
+			var entry := preload("res://scripts/player_hud.gd").new()
+			header_frame.add_child(entry)
+			player_huds[peer] = entry
+		var entry = player_huds[peer]
+		entry.position = Vector2(118 + i * width, 0)
+		entry.size.x = width
+		entry.identity.size.x = width - 24
+		entry.vitals.add_theme_font_size_override("font_size", 14)
+		entry.power_label.add_theme_font_size_override("font_size", 14)
+		for icon in entry.icons.values():
+			icon.custom_minimum_size = Vector2(20, 20)
+		entry.update_player(str(player_names[peer]), "Multiplayer", duel_vitals.get(peer, {}))
+		if int(duel_vitals.get(peer, {}).get("lives", 3)) == 0:
+			entry.power_label.text = "Eliminated"
+		if peer == multiplayer.get_unique_id():
+			player_hud = entry
 
 func sync_members() -> void:
 	if is_instance_valid(artwork):
@@ -458,6 +542,8 @@ func controls_active() -> bool:
 	return phase in ["ready", "running"]
 
 func combat_input_allowed() -> bool:
+	if not duel_vitals.get(multiplayer.get_unique_id(), {}).get("active", true):
+		return false
 	return controls_active() and not leaving and not settings_screen.visible and (DisplayServer.get_name() == "headless" or get_window().has_focus())
 
 func process_combat_input() -> void:
@@ -496,7 +582,7 @@ func accept_combat_input(peer: int, generation: int, aim: Vector2, fire: bool, s
 		combat.accept_input(peer, aim, fire, sequence, Time.get_ticks_msec())
 
 func confirm_combat(kind: String, data: Dictionary) -> void:
-	if not controls_active() or leaving:
+	if (not controls_active() and kind not in ["vitals", "result"]) or leaving:
 		return
 	if phase == "ready" and kind in ["ice", "contact"]:
 		return
@@ -505,7 +591,7 @@ func confirm_combat(kind: String, data: Dictionary) -> void:
 	session_lobby.combat_event.rpc(game_id, epoch, event_sequence, kind, data)
 
 func receive_combat_event(generation: int, sequence: int, kind: String, data: Dictionary) -> void:
-	if generation != epoch or not controls_active() or sequence <= event_sequence:
+	if generation != epoch or (not controls_active() and kind not in ["vitals", "result"]) or sequence <= event_sequence:
 		return
 	event_sequence = sequence
 	apply_combat_event(kind, data)
@@ -606,12 +692,15 @@ func show_duel_result(winner: int, summary: Dictionary = {}) -> void:
 	combat_view.sound.play("victory" if winner == multiplayer.get_unique_id() else "defeat")
 	result_overlay = preload("res://scripts/lan_results.gd").new()
 	$HUD.add_child(result_overlay)
-	var guest := 0
-	for peer in player_names:
-		if peer != 1:
-			guest = peer
-	var winner_number := 1 if winner == 1 else (2 if winner == guest and guest != 0 else 0)
-	result_overlay.build(winner_number, [duel_vitals.get(1, {}), duel_vitals.get(guest, {})], summary, multiplayer.is_server())
+	var peers := player_names.keys()
+	peers.sort()
+	var players: Array = []
+	for peer in peers:
+		var values: Dictionary = duel_vitals.get(peer, {}).duplicate()
+		values["name"] = player_names[peer]
+		players.append(values)
+	var winner_number := peers.find(winner) + 1
+	result_overlay.build(winner_number, players, summary, multiplayer.is_server())
 	play_again_button = result_overlay.replay_button if multiplayer.is_server() else null
 	result_overlay.replay_requested.connect(request_start)
 	result_overlay.lobby_requested.connect(leave_room)
