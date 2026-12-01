@@ -322,8 +322,7 @@ func update_connection_status() -> void:
 func update_player_hud() -> void:
 	if not is_instance_valid(player_hud):
 		return
-	# Stage the new two-player presentation without truncating larger-room HUDs.
-	var compact := player_names.size() <= 2 and phase in ["countdown", "running", "finished"]
+	var compact := phase in ["countdown", "running", "finished"]
 	player_hud.update_players(player_names, duel_vitals, compact)
 	host_label.visible = not compact
 	status_message.visible = not compact

@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P126 and the next request is **P127**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P128 and the next request is **P129**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2762,3 +2762,34 @@ User supplied solo HUD screenshot as reference. Clarification asked usernames ve
 > Use usernames
 
 Associated status snapshot:S-2026-12-01-04. New permanent solo-texture LAN background with two username/health/lives/powerup countdown columns replaces old top/duplicate vitals text during countdown/match/results. Background persists in preview/replay; restores waiting information there. No score/time/ice/shots/logo/Pause copied; existing controls/per-tank display and4-player gameplay preserved, new information layout staged for2 only.8 selected process checks PASS including actual synchronized state/timer decrement, life loss/elimination/replay, projectile duel, graphical screenshot and larger-room UI fallback. Commands/files/evidence/physical limits in status. Prior spawn/log work preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P127 - Recheck Rica LAN player-label logic
+
+Date: December 1, 2026.
+Time: 11:34:15 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Can you check the rica branch again for the labels that include logic for the player labels during the LAN?
+
+Associated status snapshot:S-2026-12-01-05. Refreshed Rica at41bd516 and inspected new shared player_hud.gd plus adaptive per-peer LAN header binding. Found username fitting21->16px, ellipsis/tooltip, outlined labels, health/lives, active powerup icons and Eliminated state; above-tank usernames remain separate high-priority labels. Compared two-column numeric-timer current HUD with Rica adaptive roster/icon presentation. Source/test review only, no runtime verification/integration claimed. Detailed paths/lines/limits in status and chat. User's untracked spawn-reference image preserved; required logs updated only, no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P128 - Match Rica LAN label logic with user-selected differences
+
+Date: December 1, 2026.
+Time: 11:38:10 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Lets update our current logic to match that logic. If there is a difference that requires a decision for this task, ask me instead of assuming.
+
+Associated status snapshot:S-2026-12-01-06. Initial checkpoint: matched outlined/shrinking username typography and tooltip; headless oversized/short name probe PASS. Asked user to choose power-up icons/timers/both, two/four HUD, ordering, preview visibility and healing display. Initial checkpoint awaited choices before dependent edits; completed results follow. No implementation completion/runtime multiplayer claim. Prior logs and user's untracked spawning-reference JPEG preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates. Clarifications/results added below.
+Clarifications and actual answers:
+
+- Power-up display: icons, timers or both? **Icons with numeric timers**.
+- HUD capacity now: all four or remain two? **Support all four players now**.
+- Entry order: join order or Rica peer-ID order? **Host first, guests in join order**.
+- Visibility: preview too or countdown onward? **Only from countdown onward**.
+- Healing indicator: keep or hide? **Hide it from the HUD**.
+
+Completed December 1, 2026, recording time 11:45:45 AM America/Regina. Adapted four-column Rica-style outlined/shrinking usernames with full tooltip, health/lives, heavy/shield/speed icons and numeric seconds, expiry/life-loss handling and Eliminated state. Healing effect/gameplay unchanged, only its header indicator hidden. Permanent background preserved and entries remain hidden in preview.21 selected final process checks PASS including two/three/four real peer HUD states and two/four graphical layouts; visual zero-width label issue corrected and fixture discovery isolation improved before final passes. Detailed commands/files/screenshots/limits in S-2026-12-01-06. No protected edits, new report docs, commit or push; user image preserved. Usage/cost remain Unavailable for the full request including all tool continuations.
