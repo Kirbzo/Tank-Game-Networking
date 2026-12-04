@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P138 and the next request is **P139**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P141 and the next request is **P142**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2931,3 +2931,45 @@ Actual request:
 Associated snapshot: S-2026-12-04-05; resolves P137 questions. Removed shared healing reward/application/recovery feedback/network field/help across offline and LAN. Former fourth reward slots remain empty, original six rewards and replacement opportunity roll 8/35 with one-quarter empty (actual reward chance 6/35). Rewards assigned on block creation and awarded on destruction to shooter, not touching. Retained ordinary health/lives and life-heart artwork. Updated existing powerup/duration/LAN feature/HUD fixtures; validation details in status. Preserved pre-existing editor/import/project/export changes. No protected edits/report/commit/push.
 
 Input/cached/output tokens, exact model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request usage and rates.
+
+
+## P139 - Investigate missing LAN music
+
+Date: December 4, 2026.
+Time: 11:10:44 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Can you check for music within this branch first, then expand to the repo if you dont have it. Afterwhich, the LAN currently doesnt have any music, but does have audio. Can you look and see why that is and suggest a fix for it?
+
+Associated snapshot: S-2026-12-04-06. Investigation only. Current branch contains music.wav and shared playback support, so conditional wider branch search unnecessary. Runtime probe confirms offline music true, menu stopped on entering LAN, LAN music false, shooting sound true, stream length16 seconds. Proposed phase-controlled local LAN playback using existing audio owner, volume settings, results stop and replay restart; no production changes. Test cleanup error corrected, final probe exit0; stale first probe stopped explicitly with approval. Details/limits in status. Required logs only, ignored diagnostic fixture/cache, no new report or protected edits/commit/push.
+
+Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.
+
+
+## P140 - Add music to LAN room and gameplay
+
+Date: December 4, 2026.
+Time: 11:16:23 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Lets do your suggestion but I also want the game room to have the music too
+
+Associated status snapshot: S-2026-12-04-07; implements P139 suggestion with room music explicitly included. Added room-owned looping existing music track, continuous across combat-view resets/countdown/start, stopped before result cues and leaving, resumed on replay. Existing menu volume/mute reflected locally, no extra networking. Dedicated room audio owner avoids duplicate offline player and restart on combat rebuild. Actual host/guest lifecycle fixture passes plus existing duel pair; offline sound check recorded in status. Protected docs/assets/user work preserved, no report/commit/push.
+
+Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.
+
+
+## P141 - Restart LAN music after silent countdown
+
+Date: December 4, 2026.
+Time: 11:23:12 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Can we edit it to stop when the game timer starts and start a new loop after the game starts with the same audio?
+
+Associated snapshot: S-2026-12-04-08. Announced interpretation: game timer means start countdown; room music stops during countdown, same audio starts from beginning at gameplay. Updated room phase control and extended actual host/guest music fixture for silent countdown and fresh playback position on initial and replayed match. Both PASS exit0. Room/results/mute/cleanup behavior retained. No new track or broader audio changes. Prior P140 code/log changes and user-generated UID files preserved. No protected edits/report/commit/push.
+
+Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.

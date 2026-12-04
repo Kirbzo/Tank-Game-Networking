@@ -20,6 +20,7 @@ var play_again_button: Button
 const CombatWorld = preload("res://combat_world.gd")
 const CombatView = preload("res://scripts/combat_view.gd")
 var combat: Node2D
+var room_music: AudioStreamPlayer
 var combat_view: Node2D
 var combat_sequence := 0
 var event_sequence := 0
@@ -77,6 +78,9 @@ func _ready() -> void:
 	$HUD/Overlay.add_child(player_hud)
 	$HUD/Overlay.move_child(player_hud, 0)
 	update_connection_status()
+	room_music = preload("res://scripts/lan_music.gd").new()
+	add_child(room_music)
+	update_room_music()
 	aim_pointer = get_viewport().get_mouse_position()
 	var countdown_overlay := preload("res://scripts/room_overlay.gd").new()
 	countdown_overlay.room = self
@@ -133,6 +137,7 @@ func _physics_process(delta: float) -> void:
 			session_lobby.tank_input.rpc_id(1, game_id, epoch, movement_direction(), sequence)
 
 func _process(delta: float) -> void:
+	update_room_music()
 	super._process(delta)
 	if controls_active() and not leaving and session_lobby.session != null and not multiplayer.is_server():
 		artwork.apply_positions(tank_view.advance(delta, Engine.get_physics_interpolation_fraction()))
@@ -297,6 +302,7 @@ func _draw() -> void:
 	pass
 
 func update_connection_status() -> void:
+	update_room_music()
 	super.update_connection_status()
 	$HUD/Overlay/GameIdPanel.visible = phase in ["waiting", "preparing", "ready"]
 	if session_lobby != null:
@@ -589,6 +595,7 @@ func show_duel_result(winner: int, summary: Dictionary = {}) -> void:
 		session_lobby.set_match_started(true)
 	fire_held = false
 	combat_view.clear_shots()
+	update_room_music()
 	combat_view.sound.play("victory" if winner == multiplayer.get_unique_id() else "defeat")
 	result_overlay = preload("res://scripts/lan_results.gd").new()
 	$HUD.add_child(result_overlay)
@@ -607,3 +614,16 @@ func show_duel_result(winner: int, summary: Dictionary = {}) -> void:
 	result_overlay.replay_requested.connect(request_start)
 	result_overlay.lobby_requested.connect(leave_room)
 	update_connection_status()
+
+# Room music stops for countdown; gameplay starts a fresh loop of the same track.
+func update_room_music() -> void:
+	if not is_instance_valid(room_music):
+		return
+	var menu := session_lobby.get_parent().get_node_or_null("MooozeTanks") if session_lobby != null else null
+	var volume: float = menu.sound.volume if menu != null else 0.65
+	room_music.update_playback(not leaving and phase not in ["countdown", "finished"], volume)
+
+func leave_room() -> void:
+	if is_instance_valid(room_music):
+		room_music.stop()
+	super.leave_room()
