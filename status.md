@@ -1,5 +1,7 @@
 # Requirements status
 
+Current request: December 4, 2026. Revision S-2026-12-04-01-Jaden, P079 (preceded by P078). Replaced local and GitHub main with Jaden commit 11ad7fe4c2ba1d8260b198f5cb2f5da57dcec7af using explicit remote lease and expected-old local update-ref. Remote old tip db32d74dc82329b067116cd5f76cd969a676760f; local old tip 6053087dfbc7f5373a3c8a43a6ea019a246beac4. Checkout remains Jaden; tracking-only edits uncommitted. Requirement statuses unchanged; no gameplay tests needed.
+
 Current request: November 27, 2026. Revision S-2026-11-27-01-Jaden, P077. Created independent Server Framework/project.godot copy with project name Server Framework, preserving original Godot/. Import and actual host/client connected-room tests passed on Godot 4.7.2; environment user-data/log/certificate/editor-settings access errors persist. Physical/graphical acceptance and requirement statuses unchanged.
 
 Current integration: November 26, 2026. Revision S-2026-11-26-02-Jaden, P076. Imported through 5980b0d; current verification recorded below. Earlier source results remain historical.

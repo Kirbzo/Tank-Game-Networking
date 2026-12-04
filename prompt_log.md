@@ -1,5 +1,27 @@
 # Prompt log
 
+## P079 - December 4, 2026 (replace local and GitHub main)
+
+Date: December 4, 2026. Time: 12:05:32 PM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Replace the local and GitHub's main.
+
+Result: confirmed clean Jaden at 11ad7fe4c2ba1d8260b198f5cb2f5da57dcec7af (Reusable Server Framework commit). GitHub main was db32d74dc82329b067116cd5f76cd969a676760f; local main was 6053087dfbc7f5373a3c8a43a6ea019a246beac4. With user-authorized escalation, pushed exact target using --force-with-lease=refs/heads/main:db32d74dc82329b067116cd5f76cd969a676760f, then updated local main using git update-ref with its expected previous SHA. Both now point to 11ad7fe. Preserved checkout on Jaden. No backup branch created after prior permission refusal; old tips are recorded here. No source/gameplay files changed. Required tracking remains uncommitted so main stays at the exact requested cutoff.
+
+Associated status.md: S-2026-12-04-01-Jaden. Verification: git ls-remote confirmed remote tip after push; git rev-parse/diff checks confirmed matching local refs/trees. Network access initially failed in sandbox; approved escalation succeeded. Documentation checks cover requirement IDs, links, source checksums and file boundaries. No gameplay tests needed or run. Token usage/model attribution/cost: Unavailable; no attributable per-request usage snapshot collected.
+
+## P078 - December 4, 2026 (preceding replacement request)
+
+Date: December 4, 2026. Receipt/recording time: Unavailable; backfilled during P079.
+
+Actual request:
+
+> Overwrite the main branch with this branch so that the main branch only has up until the server framework.
+
+Result: inspected branches and asked whether local main or both local/GitHub main should be replaced. Attempt to create a backup ref was sandbox-blocked; escalation was declined. No branch or file changes occurred during that turn. P079 supplies explicit local-and-GitHub scope and records execution. Associated status snapshot: S-2026-11-27-01-Jaden, unchanged during that turn. Token usage/model attribution/cost unavailable; no reliable snapshot established.
+
 ## P077 - November 27, 2026 (independent Server Framework project)
 
 Date: November 27, 2026. Time: 10:39:48 AM (recording time; America/Regina). Receipt time unavailable.
