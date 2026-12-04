@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P136 and the next request is **P137**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P138 and the next request is **P139**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2903,3 +2903,31 @@ Actual request:
 Associated status snapshot: S-2026-12-04-03. Added a graphical subclass of P135's real-projectile LAN fixture, with overridable probe/protocol hooks in the base test. Two actual rendered Godot 4.7.2 host/guest windows passed, both exit 0; parse check passed. Twelve screenshots captured. Inspected host initial shield, guest heavy shortening, host shield break and guest subsequent damage: HUD and shield ring match synchronized state. Breaking-hit fixture seeds one second of shield before a real heavy projectile; both peers also fire real projectiles. Same-computer graphical evidence only, not physical LAN or performance acceptance. Both instances closed. No production changes for this request; prior uncommitted work retained. Exact commands and limits in status.md. No standalone report, protected-file changes, commit or push.
 
 Input tokens, cached input tokens, output tokens, model, usage source and cached-input inclusion: **Unavailable**; reliable complete-request accounting including tool continuations was not supplied. Estimated cost and actual billed charges: **Unavailable** without verified usage/model/rates.
+
+
+## P137 - Scope removal of the health power-up
+
+Date: December 4, 2026.
+Time: 10:43:25 AM (recording time; America/Regina). Receipt time: **Unavailable**.
+
+Actual request:
+
+> Now lets scope out the power-up. Currently we want the health power-up to be removed from the game.
+
+Associated status snapshot: S-2026-12-04-04. Investigation only; gameplay files unchanged. Traced shared reward types, offline/LAN ice assignments, immediate 35-point capped healing, 30-second recovery feedback, shared rendering, LAN recovery snapshot/visual field, offline help and affected tests. Proposed removing health award/application/feedback and updating tests, preserving normal health/lives/respawn behavior. Asked whether removal covers all modes or LAN only, and whether reward frequency stays unchanged with the remaining three types or health opportunities become empty. Answers pending at recording. Existing user/editor/import/export changes preserved. No new report or protected edits. Runtime tests not needed for planning.
+
+Input/cached input/output tokens, model, usage source, cached-input inclusion and estimated/billed cost: **Unavailable**, because reliable complete-request accounting and applicable rates are unavailable.
+
+
+## P138 - Remove health rewards in all game modes
+
+Date: December 4, 2026.
+Time: 10:49:29 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> We should remove the power-up in all instances of the game where it could possibly show up. And its also ok to leave the oppertinities emtpy. Also how does the design actually work? Do you decide when you make contact with a block or does it decide when spawning a block which type of block it should be?
+
+Associated snapshot: S-2026-12-04-05; resolves P137 questions. Removed shared healing reward/application/recovery feedback/network field/help across offline and LAN. Former fourth reward slots remain empty, original six rewards and replacement opportunity roll 8/35 with one-quarter empty (actual reward chance 6/35). Rewards assigned on block creation and awarded on destruction to shooter, not touching. Retained ordinary health/lives and life-heart artwork. Updated existing powerup/duration/LAN feature/HUD fixtures; validation details in status. Preserved pre-existing editor/import/project/export changes. No protected edits/report/commit/push.
+
+Input/cached/output tokens, exact model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request usage and rates.

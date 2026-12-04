@@ -3,7 +3,7 @@
 > Current-checkout LAN (P117): up to four ready players can start a host-authoritative last-player-standing match. Waiting-room movement/shooting remains harmless; late admission is blocked during matches. Four spawn positions/colors and full-roster results/replay supported; fifth connection refused. Two-/three-player regressions and four-player same-computer/visual checks pass. Physical four-device and latency/loss acceptance remains unverified.
 
 
-Updated: December 4, 2026. Revision: S-2026-12-04-03. Prompt: P136 (graphical shield validation).
+Updated: December 4, 2026. Revision: S-2026-12-04-05. Prompt: P138 (remove health rewards globally).
 Source: `MoozeTanks/Requirements Document.docx` (relative to the repository root) (Server Requirement). Supplemental source: [WP2 Requirements.docx](MoozeTanks/WP2%20Requirements.docx).
 
 Evidence: P029 explicitly authorizes real joining beyond the original alpha. Ported local main commit 99fe2479f4ed0eaa717139f56e3c775d5db6cf6e into malik-other-branch without switching branches. Godot 4.7.2 same-computer host/client tests verify real Join, persistent connection, host-name listings, timeout/retry/back and host-disconnect recovery. P034 supersedes P029 display-only Exit: client Exit disconnects; host Exit closes the session and stops advertising; the application remains on Exiting game.... Visual and physical two-device checks remain unverified. Historical disabled-Join evidence below is prior-state evidence, superseded where noted by P029. P031 applies the approved root documentation updates; original alpha source requirements remain preserved.
@@ -1371,3 +1371,29 @@ Commands attempted: `& './Godot/.godot/validation_engine/Godot_v4.7.2-stable_win
 FR10/FR12 gain current graphical shield-hit evidence; requirement statuses otherwise unchanged. Physical multi-device LAN, latency/loss, human hardware-click and performance acceptance were not run. This automated fixture supplies gameplay input and controlled power-up state; it is not a full manual menu walkthrough. No separate report, commit or push. Usage/cost unavailable as recorded under P136.
 
 Documentation checks: git diff --check passed; all 33 source IDs present; P136/status snapshot consistent; both source DOCX SHA256 values unchanged. Local-link scan retains only four previously recorded missing targets (status: Godot/client_import.json; prompt log: Godot/client_import.json, Godot/tests/VM_TEST_REPORT.txt, Godot/tests/vm_test_results.json). No protected-file changes.
+
+
+## S-2026-12-04-04 (P137) - Health power-up removal scope
+
+Date: December 4, 2026.
+Time: 10:43:25 AM (recording time; America/Regina). Receipt time unavailable.
+
+Read-only code investigation: powerups.gd lists health among four shared reward types, defines HEAL_AMOUNT 35 and its icon/color. player.gd applies capped immediate healing and recovery_time 30 seconds; the timer is advanced/reset and used for HEALED text, rings and icon animation. game.gd and combat_world.gd assign rewards from shared TYPES; LAN replacement-ice reward chance is 8/35. game.gd help describes health. combat_world.gd snapshots recovery, lan_tank_visual.gd consumes it; LAN header already omits healing. Existing powerups, powerup_duration, lan_features and lan_hud tests explicitly exercise healing. Removal must also align the player drawing timer array with TYPES to avoid index mismatch. Health gas-tank HUD assets represent ordinary health and should remain.
+
+Proposed scope: remove health from reward eligibility and application, recovery feedback/rendering and obsolete help; update affected offline/LAN tests to verify remaining rewards and absence of healing; remove obsolete recovery network fields if applying globally. Preserve normal health, damage, lives, full-health respawn and shield/heavy/speed behavior. Confirm all modes versus LAN only and retain overall reward frequency versus empty former health opportunities before implementation. Eight original rewards cannot be split equally among three types; initial distribution needs to be documented if frequency is preserved. No implementation performed, no gameplay tests run, no runtime success claimed.
+
+Validation commands: git status --short; targeted rg/Get-Content on production scripts/tests and recent logs; read README/AGENTS and extract both DOCX sources using Python zipfile/XML; source SHA256, all 33 requirement IDs, local links and git diff --check checked. Source documents unchanged, four previously recorded missing historical link targets retained. Existing editor/import/project/export changes preserved; only required status/prompt logs edited for this request. Requirements statuses unchanged, no standalone report, commit or push. Usage/cost unavailable under P137.
+
+
+## S-2026-12-04-05 (P138) - Remove health power-up globally
+
+Date: December 4, 2026.
+Time: 10:49:29 AM (recording time; America/Regina). Receipt time unavailable.
+
+P137 decisions resolved by user: all modes and empty former health opportunities. Shared powerups.gd now lists heavy/shield/speed only; slot helpers retain former fourth slot as empty. game.gd/combat_world.gd use those helpers at ice creation: initial six rewards, two each, same 35 ice; replacement 8/35 opportunity times 3/4 nonempty = 6/35 actual reward chance. Block appearance remains ordinary ice, assigned reward released on destruction to shooter. Player healing branch, recovery timer/status/rendering removed; LAN recovery serialization/visual consumption removed; help no longer offers healing. Health-powerup icon/color preloads removed; life-heart and ordinary health-meter assets remain because they represent lives/health, not collectible healing. Existing health calls are ignored. Heavy30/shield10/speed30, damage/lives/full-health respawn retained.
+
+Files changed: scripts/powerups.gd, player.gd, game.gd, lan_tank_visual.gd, combat_world.gd; tests/powerups_smoke.gd, powerup_duration_smoke.gd, lan_features_smoke.gd, lan_hud_smoke.gd; required logs. Existing user/editor/import/project/export changes preserved. No protected changes or asset deletion.
+
+Validation: Godot 4.7.2 headless offline real-projectile powerups fixture PASS/0 failures; asserts six rewards, empty health slots and rejected direct health award. Final actual LAN features host/guest PASS exit0, real remaining rewards, geometry, movement effects, replay. Two-player LAN HUD host/guest PASS exit0. Initial features run retained stale eight-reward assertion and failed, causing guest teardown errors; updated assertion to six and final pair passes. Existing certificate-store/ObjectDB-exit warnings reported, no script errors in final passing pairs. Commands: `& './Godot/.godot/validation_engine/Godot_v4.7.2-stable_win64.exe' --headless --path Godot --script res://tests/powerups_smoke.gd --log-file <absolute ignored P138-powerups.log>`; `& ./Godot/.godot/integration/P138-checks.ps1`; `& ./Godot/.godot/integration/P138-final.ps1`. Runners/logs ignored, no report documents. Duration check result appended below. No current graphical or physical multi-device checks; prior P136 graphics evidence applies to preceding shield work, not this removal. Requirements completion statuses unchanged. Usage/cost unavailable under P138.
+
+Final duration fixture PASS exit0/0 failures: real expiry, pause, remaining-power duration and rejected healing. Six final process checks pass (offline powers/duration, LAN features pair, HUD pair). Targeted git diff --check passed; rg finds no recovery_time/HEAL_AMOUNT/health icon-color power-up references (exit1 means no matches). All33 IDs present; both DOCX hashes unchanged; only four previously recorded missing historical links. No outstanding test processes.

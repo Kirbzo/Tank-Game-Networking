@@ -314,8 +314,7 @@ func show_powerup_help() -> void:
 	label_in(box, "A green shield blocks tank and moose damage.\nHeavy hits remove 2 seconds.", 18)
 	label_in(box, "SPEED - 30 seconds", 23, Powerups.COLORS.speed)
 	label_in(box, "Move 50% faster. Walls still block you; LAN tanks stay solid.", 18)
-	label_in(box, "HEALTH", 23, Powerups.COLORS.health)
-	label_in(box, "Restore up to 35 health, with 30 seconds of recovery feedback.\nNo extra lives. Repeated rewards refresh their timers.\nLosing a life clears effects. Circular rings show time remaining.", 18)
+	label_in(box, "Repeated rewards refresh their timers.\nLosing a life clears effects. Circular rings show time remaining.", 18)
 	button_in(box, "Field Guide", show_help)
 	button_in(box, "Main Menu", show_menu).grab_focus()
 
@@ -454,12 +453,12 @@ func add_brick(at: Vector2, reinforced: bool, replacement: bool = false) -> void
 	var brick := Brick.new()
 	brick.position = at
 	brick.reinforced = reinforced
-	# Eight hidden rewards, two of each type, spread across the four clusters.
+	# Six hidden rewards; former health slots remain empty.
 	if replacement:
 		if randf() < 8.0 / 35.0:
-			brick.powerup = Powerups.TYPES.pick_random()
+			brick.powerup = Powerups.random_reward()
 	elif not reinforced and remaining < 32 and remaining % 4 == 2:
-		brick.powerup = Powerups.TYPES[(remaining / 4) % Powerups.TYPES.size()]
+		brick.powerup = Powerups.reward_for_slot(remaining / 4)
 	brick.powerup_released.connect(on_powerup_released.bind(at))
 	brick.destroyed.connect(on_brick_destroyed)
 	world.add_child(brick)

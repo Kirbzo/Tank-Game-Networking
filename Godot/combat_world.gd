@@ -113,9 +113,9 @@ func add_brick(at: Vector2, id: int, original_id := -1) -> void:
 		if not ice_records.has(original_id):
 			ice_records[original_id] = {"destructions": 0, "instance": id, "position": at, "pending": false, "ready_at": 0.0}
 		if id < 32 and id % 4 == 2:
-			brick.powerup = Powerups.TYPES[(id / 4) % Powerups.TYPES.size()]
+			brick.powerup = Powerups.reward_for_slot(id / 4)
 		elif id >= 35 and randf() < ICE_POWERUP_CHANCE:
-			brick.powerup = Powerups.TYPES.pick_random()
+			brick.powerup = Powerups.random_reward()
 		brick.powerup_released.connect(award_powerup.bind(at))
 		brick.destroyed.connect(ice_destroyed.bind(original_id, id))
 	add_child(brick)
@@ -298,7 +298,7 @@ func vitals() -> Dictionary:
 	var result := {}
 	for peer in proxies:
 		var proxy = proxies[peer]
-		result[peer] = {"health": proxy.health, "lives": proxy.lives, "active": proxy.active, "protection": proxy.respawn_protection, "heavy": proxy.heavy_time, "shield": proxy.shield_time, "speed": proxy.speed_time, "recovery": proxy.recovery_time}
+		result[peer] = {"health": proxy.health, "lives": proxy.lives, "active": proxy.active, "protection": proxy.respawn_protection, "heavy": proxy.heavy_time, "shield": proxy.shield_time, "speed": proxy.speed_time}
 	return result
 
 func report_vitals(peer: int) -> void:

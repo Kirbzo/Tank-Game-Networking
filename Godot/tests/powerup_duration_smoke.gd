@@ -20,27 +20,27 @@ func run() -> void:
 		moose.set_physics_process(false)
 	for tank in [game.player, game.player_two]:
 		tank.take_damage(50)
-		for kind in ["heavy", "shield", "speed", "health"]:
+		for kind in ["heavy", "shield", "speed"]:
 			tank.apply_powerup(kind)
-		check(tank.shield_time == 10.0 and tank.speed_time == 30.0 and tank.recovery_time == 30.0 and tank.heavy_time == 30.0,
+		check(tank.shield_time == 10.0 and tank.speed_time == 30.0 and tank.heavy_time == 30.0,
 			"Shield begins at ten seconds; other effects at thirty")
-		check(tank.health == 85, "Recovery still heals immediately")
+		check(tank.health == 50, "Remaining powers do not heal")
 	await create_timer(5.1).timeout
 	for tank in [game.player, game.player_two]:
-		check(tank.shield_time > 0 and tank.speed_time > 0 and tank.recovery_time > 0 and tank.heavy_time > 0,
+		check(tank.shield_time > 0 and tank.speed_time > 0 and tank.heavy_time > 0,
 			"Power-ups remain visible and active beyond five seconds")
 	game.pause_game()
-	var before: float = game.player.recovery_time
+	var before: float = game.player.heavy_time
 	await create_timer(0.2).timeout
-	check(game.player.recovery_time == before, "Pause freezes duration")
+	check(game.player.heavy_time == before, "Pause freezes duration")
 	game.resume_game()
 	await create_timer(5.1).timeout
 	for tank in [game.player,game.player_two]:
-		check(tank.shield_time == 0 and tank.heavy_time > 0 and tank.speed_time > 0 and tank.recovery_time > 0, "Shield expires at ten seconds while other powers continue")
+		check(tank.shield_time == 0 and tank.heavy_time > 0 and tank.speed_time > 0, "Shield expires at ten seconds while other powers continue")
 	await create_timer(20.1).timeout
 	for tank in [game.player, game.player_two]:
 		check(tank.powerup_status() == "No power-up", "Timed effects expire after thirty gameplay seconds")
-		check(tank.health == 85, "Expired recovery feedback does not remove restored health")
+		check(tank.health == 50, "Expiry does not alter health")
 		tank.shoot()
 		check(not tank.shot_is_heavy, "Heavy shots stop when thirty-second timer expires")
 		tank.apply_powerup("heavy")
@@ -49,7 +49,7 @@ func run() -> void:
 			tank.shoot()
 		check(tank.shot_is_heavy and tank.heavy_time == duration, "More than five shots stay heavy without consuming duration")
 		tank.apply_powerup("health")
-		check(tank.recovery_time == 30.0 and tank.health == 100, "Repeat recovery refreshes timer and respects health cap")
+		check(tank.health == 50, "Removed health reward cannot heal")
 	game.show_menu()
 	await process_frame
 	print("POWERUP DURATION FAILURES: ", failures)

@@ -99,7 +99,7 @@ func run() -> void:
 	var guest_slot: int = room.player_hud.peer_order.find(guest)
 	if not check(await until(func(): return room.player_hud.timer_labels[guest_slot].heavy.size.x > 0 and room.player_hud.timer_labels[guest_slot].heavy.is_visible_in_tree()), "Numeric timer has visible layout space beside its icon"):
 		return
-	if not check(room.combat.proxies[guest].recovery_time > 0 and not room.player_hud.icons[guest_slot].has("health") and texts().all(func(text): return not text.contains("HEALED")), "Healing gameplay retained but omitted from header"):
+	if not check(not room.player_hud.icons[guest_slot].has("health") and texts().all(func(text): return not text.contains("HEALED")), "Removed healing has no header icon"):
 		return
 	var previous_timer: String = room.player_hud.timer_labels[guest_slot].heavy.text
 	await create_timer(1.1).timeout
@@ -134,5 +134,5 @@ func run() -> void:
 	await create_timer(0.15).timeout
 	room.leave_room()
 	await create_timer(0.3).timeout
-	print("PASS %d-player HUD: roster order, permanent panel, outlined names, shared icons/timers, damage/lives, hidden healing, elimination and replay" % desired_players())
+	print("PASS %d-player HUD: roster order, permanent panel, outlined names, shared icons/timers, damage/lives, no healing reward, elimination and replay" % desired_players())
 	quit()
