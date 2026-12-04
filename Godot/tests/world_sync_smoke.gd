@@ -142,7 +142,7 @@ func run() -> void:
 		key(KEY_S, false)
 		if not check(interpolated_frames > 0 and predicted_frames > 0, "Remote interpolation and local prediction advance between host snapshots"):
 			return
-		if not check(room.fps_label.is_visible_in_tree() and room.fps_label.text.begins_with("FPS: "), "Live FPS counter present"):
+		if not check(not room.fps_label.is_visible_in_tree(), "Live FPS counter hidden"):
 			return
 		print("TRACE between snapshots remote frames=", interpolated_frames, " local predictions=", predicted_frames)
 		var original_host_y: float = World.BOUNDS.get_center().y - World.PLAYER_SIZE.y / 2

@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P141 and the next request is **P142**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P142 and the next request is **P143**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2971,5 +2971,19 @@ Actual request:
 > Can we edit it to stop when the game timer starts and start a new loop after the game starts with the same audio?
 
 Associated snapshot: S-2026-12-04-08. Announced interpretation: game timer means start countdown; room music stops during countdown, same audio starts from beginning at gameplay. Updated room phase control and extended actual host/guest music fixture for silent countdown and fresh playback position on initial and replayed match. Both PASS exit0. Room/results/mute/cleanup behavior retained. No new track or broader audio changes. Prior P140 code/log changes and user-generated UID files preserved. No protected edits/report/commit/push.
+
+Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.
+
+
+## P142 - Hide corner FPS counter
+
+Date: December 4, 2026.
+Time: 11:28:54 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Now can we remove the FPS from the corner from the game? You can either hide it from view or remove it entirely
+
+Associated snapshot: S-2026-12-04-09. Hid shared room FpsCounter scene label, inherited by LAN; offline game has no separate FPS label. Kept underlying node/counter for compatibility. Updated two existing test visibility expectations. Standalone room smoke and actual application Host hidden-FPS probe PASS exit0. Protected documentation remains unchanged (its FPS descriptions are historical/stale); current status records superseding request. No unrelated changes/report/commit/push.
 
 Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.

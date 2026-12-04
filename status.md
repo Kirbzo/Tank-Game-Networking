@@ -3,7 +3,7 @@
 > Current-checkout LAN (P117): up to four ready players can start a host-authoritative last-player-standing match. Waiting-room movement/shooting remains harmless; late admission is blocked during matches. Four spawn positions/colors and full-roster results/replay supported; fifth connection refused. Two-/three-player regressions and four-player same-computer/visual checks pass. Physical four-device and latency/loss acceptance remains unverified.
 
 
-Updated: December 4, 2026. Revision: S-2026-12-04-08. Prompt: P141 (music restart after countdown).
+Updated: December 4, 2026. Revision: S-2026-12-04-09. Prompt: P142 (hide FPS counter).
 Source: `MoozeTanks/Requirements Document.docx` (relative to the repository root) (Server Requirement). Supplemental source: [WP2 Requirements.docx](MoozeTanks/WP2%20Requirements.docx).
 
 Evidence: P029 explicitly authorizes real joining beyond the original alpha. Ported local main commit 99fe2479f4ed0eaa717139f56e3c775d5db6cf6e into malik-other-branch without switching branches. Godot 4.7.2 same-computer host/client tests verify real Join, persistent connection, host-name listings, timeout/retry/back and host-disconnect recovery. P034 supersedes P029 display-only Exit: client Exit disconnects; host Exit closes the session and stops advertising; the application remains on Exiting game.... Visual and physical two-device checks remain unverified. Historical disabled-Join evidence below is prior-state evidence, superseded where noted by P029. P031 applies the approved root documentation updates; original alpha source requirements remain preserved.
@@ -1439,3 +1439,15 @@ User requests stopping room music at start timer and new loop of same audio afte
 Extended tests/lan_music_smoke.gd verifies both peers silent in countdown, initial/replayed gameplay restart position under0.5seconds, results silence/victory cue, room replay resumption, mute/gain and leave/disconnect cleanup. Actual Godot4.7.2 host/guest pair both PASS exit0; no failed current runs. Commands: `& ./Godot/.godot/integration/P141-checks.ps1` (same engine --headless --path <absolute Godot> --log-file <absolute ignored role log> --script res://tests/lan_music_smoke.gd -- host/default); `git diff --check -- Godot/client_waiting_room.gd Godot/tests/lan_music_smoke.gd`. Known certificate/ObjectDB shutdown warnings retained. Playback-state/position checks only, no audible hardware/graphical/physical LAN or sample-accurate peer sync claim. Previous P140 offline/duel results are prior evidence, not rerun for this phase-only change.
 
 Only room code/test and required logs edited for this request; P140 uncommitted new audio helper/UIDs preserved. Both source DOCX files read/unchanged, all33 IDs and P141 snapshot checked; four previously recorded historical missing links remain. No protected files, extra report, commit or push. Requirement statuses unchanged. Usage/cost unavailable under P141.
+
+
+## S-2026-12-04-09 (P142) - Hide FPS counter
+
+Date: December 4, 2026.
+Time: 11:28:54 AM (recording time; America/Regina). Receipt time unavailable.
+
+Set HUD/FpsCounter visible=false in shared game_room.tscn. client_waiting_room inherits this scene without overriding visibility, so waiting room and LAN match hide counter; no other FPS renderer found in offline game. Node/update retained for compatibility, rest of HUD unchanged. Updated existing game_room_smoke.gd and world_sync_smoke.gd assertions to expect hidden counter. Protected README/AGENTS/Godot README retain prior FPS descriptions; this explicit user request supersedes those observations without protected edits.
+
+Current validation Godot4.7.2: standalone game_room_smoke PASS/exit0 (HUD/settings/movement/walls/resize/leave plus hidden FPS); ignored actual application Host probe P142-fps.gd PASS/exit0 verifies current LAN room hidden counter and leaves. Commands: `& './Godot/.godot/validation_engine/Godot_v4.7.2-stable_win64.exe' --headless --path Godot --script res://tests/game_room_smoke.gd --log-file <absolute ignored P142-preview.log>`; same engine/path with --script res://.godot/integration/P142-fps.gd --log-file <absolute ignored P142-lan.log>. Known certificate-store/ObjectDB shutdown warnings remain; no script errors. World-sync paired fixture not rerun for visibility-only change, nor graphical/physical LAN/combat. No claim of graphical pixel inspection. Prior music code/UIDs preserved, no runtime music change.
+
+Source DOCX files read/unchanged,33 source IDs and logs/local links checked; four previously recorded historical missing links retained. git diff --check passed. Only scene, two existing tests, required logs changed. No protected edits, new report, commit or push. Requirement completion statuses unchanged, usage/cost unavailable under P142.
