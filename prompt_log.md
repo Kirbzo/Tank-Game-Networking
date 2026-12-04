@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P133 and the next request is **P134**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P136 and the next request is **P137**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2867,3 +2867,39 @@ Clarification asked whether each block independently cycles Original->Staggered 
 > Yes—each block cycles independently
 
 Associated status snapshot:S-2026-12-01-11. Implemented modulo3pattern cycle, removed retirement/unused105limit, kept instant/safe host placement,96px rule,90px buffers,powerup chance and reset. Client replacement removal IDs no longer grow tombstone map;35logical/live+pending records maintained.23current process checks PASS including actual2/4network cycling through>=210breaks, bounded state, replay/results, graphical review and existing combat/features. Commands/files/evidence/physical limits in status; bulk fixture uses normal hit API after first real projectile. Prior pending P132 work and history preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P134 - Check Rica shield shortening and breaking gameplay
+
+Date: December 4, 2026.
+Time: 10:12:50 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> Can you check the Rica branch and check for gameplay that invloves shortening/breaking the sheild powerup?
+
+Associated status snapshot:S-2026-12-04-01. Fetched Rica41bd516 and inspected shield hit path, constants, host replication and tests. Shield7seconds; heavy projectile removes2seconds, normal/moose hits do not shorten it, exhausting hit remains absorbed. Current30second shield has no hit-based penalty. Reported necessary narrow call-path adaptation and separate duration decision; no implementation/runtime test or acceptance claim. Required logs only; protected/source files/history preserved, no report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+## P135 - Add heavy-projectile shield shortening and ten-second duration
+
+Date: December 4, 2026.
+Time: 10:22:04 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual prompt:
+
+> can you add the logic for the heavy projectile into our project. Lets also change the sheild from 30 seconds to 10 seconds instead of the 7 seconds that the commit has
+
+Associated status snapshot:S-2026-12-04-02. Shared shield10seconds, heavy projectiles remove2seconds, exhausting hit absorbed, later hits damage; normal/moose hits and guards preserved. Heavy payload passed through bullet hit API, authority emits replicated shield updates, shield ring normalized10, help text updated. Shared Solo/Local Duel/LAN behavior announced; other powers remain30.9selected current headless process checks PASS including real host/guest bullets, timer expiry/pause, refresh/immunity and full existing powerups/duel/features; no graphics/physical LAN acceptance claimed. Commands/files/limits in status. Prior P134 logs preserved; no protected edits/report docs/commit/push. Input/cached input/output tokens, model, usage source, cached-input inclusion, estimated cost and billed charges:**Unavailable**, without reliable complete-request model/tool-continuation accounting and applicable rates.
+
+## P136 - Graphically validate heavy-projectile shield behavior
+
+Date: December 4, 2026.
+Time: 10:27:34 AM (recording time; America/Regina).
+Receipt time: **Unavailable**.
+
+Actual request:
+
+> Can you also run graphical checks to make sure this does work?
+
+Associated status snapshot: S-2026-12-04-03. Added a graphical subclass of P135's real-projectile LAN fixture, with overridable probe/protocol hooks in the base test. Two actual rendered Godot 4.7.2 host/guest windows passed, both exit 0; parse check passed. Twelve screenshots captured. Inspected host initial shield, guest heavy shortening, host shield break and guest subsequent damage: HUD and shield ring match synchronized state. Breaking-hit fixture seeds one second of shield before a real heavy projectile; both peers also fire real projectiles. Same-computer graphical evidence only, not physical LAN or performance acceptance. Both instances closed. No production changes for this request; prior uncommitted work retained. Exact commands and limits in status.md. No standalone report, protected-file changes, commit or push.
+
+Input tokens, cached input tokens, output tokens, model, usage source and cached-input inclusion: **Unavailable**; reliable complete-request accounting including tool continuations was not supplied. Estimated cost and actual billed charges: **Unavailable** without verified usage/model/rates.

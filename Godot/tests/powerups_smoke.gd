@@ -64,7 +64,7 @@ func run() -> void:
 		var awarded := false
 		match kind:
 			"heavy": awarded = game.player_two.heavy_time > 29.0
-			"shield": awarded = game.player_two.shield_time > 29.0
+			"shield": awarded = game.player_two.shield_time > 9.0
 			"speed": awarded = game.player_two.speed_time > 29.0
 			"health": awarded = game.player_two.health == 75 and game.player_two.recovery_time > 0
 		check(awarded and game.remaining == 34 and game.score == 100, "R7/R8: real P2 projectile awards " + kind + " exactly once and scores one block")

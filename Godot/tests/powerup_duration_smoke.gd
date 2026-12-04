@@ -22,8 +22,8 @@ func run() -> void:
 		tank.take_damage(50)
 		for kind in ["heavy", "shield", "speed", "health"]:
 			tank.apply_powerup(kind)
-		check(tank.shield_time == 30.0 and tank.speed_time == 30.0 and tank.recovery_time == 30.0 and tank.heavy_time == 30.0,
-			"All duration effects begin at thirty seconds")
+		check(tank.shield_time == 10.0 and tank.speed_time == 30.0 and tank.recovery_time == 30.0 and tank.heavy_time == 30.0,
+			"Shield begins at ten seconds; other effects at thirty")
 		check(tank.health == 85, "Recovery still heals immediately")
 	await create_timer(5.1).timeout
 	for tank in [game.player, game.player_two]:
@@ -34,7 +34,10 @@ func run() -> void:
 	await create_timer(0.2).timeout
 	check(game.player.recovery_time == before, "Pause freezes duration")
 	game.resume_game()
-	await create_timer(25.2).timeout
+	await create_timer(5.1).timeout
+	for tank in [game.player,game.player_two]:
+		check(tank.shield_time == 0 and tank.heavy_time > 0 and tank.speed_time > 0 and tank.recovery_time > 0, "Shield expires at ten seconds while other powers continue")
+	await create_timer(20.1).timeout
 	for tank in [game.player, game.player_two]:
 		check(tank.powerup_status() == "No power-up", "Timed effects expire after thirty gameplay seconds")
 		check(tank.health == 85, "Expired recovery feedback does not remove restored health")

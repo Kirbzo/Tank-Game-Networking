@@ -212,8 +212,14 @@ func take_moose_hit(away_from_moose: Vector2 = Vector2.ZERO) -> bool:
 	moose_hit.emit()
 	return true
 
-func take_projectile_hit(amount: int) -> void:
-	if not damage_enabled or respawn_protection > 0.0 or shield_time > 0.0 or not active or get_tree().paused:
+func take_projectile_hit(amount: int, heavy := false) -> void:
+	if not damage_enabled or respawn_protection > 0.0 or not active or get_tree().paused:
+		return
+	if shield_time > 0.0:
+		if heavy:
+			shield_time = maxf(0.0, shield_time - Powerups.HEAVY_SHIELD_PENALTY)
+			vitals_changed.emit()
+			queue_redraw()
 		return
 	var previous_lives := lives
 	take_damage(amount)
@@ -263,7 +269,7 @@ func apply_powerup(kind: String) -> void:
 		return
 	match kind:
 		"heavy": heavy_time = Powerups.DURATION
-		"shield": shield_time = Powerups.DURATION
+		"shield": shield_time = Powerups.SHIELD_DURATION
 		"speed": speed_time = Powerups.DURATION
 		"health":
 			health = mini(MAX_HEALTH, health + Powerups.HEAL_AMOUNT)
@@ -304,7 +310,8 @@ func _draw() -> void:
 		var kind: String = Powerups.TYPES[index]
 		var center := Vector2((slot - (active_effects - 1) * 0.5) * 32.0, 62)
 		draw_circle(center, 14, Color("#082641"))
-		draw_arc(center, 13, -PI / 2, -PI / 2 + TAU * times[index] / Powerups.DURATION, 48, Powerups.COLORS[kind], 3, true)
+		var duration: float = Powerups.SHIELD_DURATION if kind == "shield" else Powerups.DURATION
+		draw_arc(center, 13, -PI / 2, -PI / 2 + TAU * times[index] / duration, 48, Powerups.COLORS[kind], 3, true)
 		draw_texture_rect(Powerups.ICONS[kind], Rect2(center - Vector2(8, 8), Vector2(16, 16)), false)
 		var seconds := str(ceili(times[index]))
 		var font := ThemeDB.fallback_font

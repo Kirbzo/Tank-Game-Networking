@@ -98,7 +98,7 @@ func run() -> void:
 		await create_timer(0.25).timeout
 		probe.fire.rpc_id(guest, brick.position)
 		var effect: String = "recovery" if kind == "health" else kind
-		if not check(await until(func(): return float(probe.observed.get("vitals", {}).get(guest, {}).get(effect, 0.0)) > 28.0, 3.0), "Guest real projectile receives " + kind + " from host"):
+		if not check(await until(func(): return float(probe.observed.get("vitals", {}).get(guest, {}).get(effect, 0.0)) > (8.0 if kind == "shield" else 28.0), 3.0), "Guest real projectile receives " + kind + " from host"):
 			return
 		if not check(room.combat.proxies[1].powerup_status() == "No power-up", "Reward stays with shooter"):
 			return
@@ -136,8 +136,8 @@ func run() -> void:
 	proxy.clear_powerups()
 	proxy.apply_powerup("shield")
 	var health: int = proxy.health
-	proxy.take_projectile_hit(40)
-	if not check(proxy.health == health, "Host shield rejects heavy damage"):
+	proxy.take_projectile_hit(40, true)
+	if not check(proxy.health == health and proxy.shield_time <= 8.0 and proxy.shield_time > 7.5, "Host shield absorbs heavy hit and loses two seconds"):
 		return
 	proxy.clear_powerups()
 	proxy.apply_powerup("speed")
