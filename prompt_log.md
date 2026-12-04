@@ -2,7 +2,7 @@
 
 Consolidated on October 27, 2026 by P042, revision S-2026-10-27-10. The merge audit describes that historical consolidation snapshot; subsequent requests are recorded below in the continuing local sequence.
 
-- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P142 and the next request is **P143**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
+- **Local sequence preserved:** P001-P041 retain their original IDs. The merge request is P042; the latest recorded request here is P144 and the next request is **P145**. P109 records the earlier main transfer on main and is not reused here. P099-P102 were used in earlier conversation investigations but are absent from this checkout and remain reserved. P049-P054 were used earlier in this conversation but are absent from this checkout and remain reserved. P044 records the earlier main transfer on that branch; its ID is not reused here. Branch-qualified imported IDs do not consume or reset the PXXX sequence. Preserve those imported IDs when referring to their source history.
 - **Ordering:** newest date first. Within each date, available receipt/recording times are sorted newest first. Recording times remain labelled as recording times; they are not substituted for unavailable receipt times. Other entries are grouped under **Time unavailable**. Their stable display order does not claim a cross-branch chronology. Missing dates/times were not inferred from Git commit times.
 - **Duplicates:** identical dated prompt text is one prompt identity. Exact duplicate source records are consolidated; different versions are preserved and labelled below. Sources already containing repeated P015 IDs are disambiguated as MAIN-P015-1 and MAIN-P015-2.
 - **Evidence boundary:** imported logs describe historical work on their source branches. Their test results, completion claims, referenced files and status revisions do not automatically apply to this checkout. No source-branch gameplay code was merged.
@@ -2987,3 +2987,29 @@ Actual request:
 Associated snapshot: S-2026-12-04-09. Hid shared room FpsCounter scene label, inherited by LAN; offline game has no separate FPS label. Kept underlying node/counter for compatibility. Updated two existing test visibility expectations. Standalone room smoke and actual application Host hidden-FPS probe PASS exit0. Protected documentation remains unchanged (its FPS descriptions are historical/stale); current status records superseding request. No unrelated changes/report/commit/push.
 
 Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.
+
+
+## P143 - Locate lobby naming convention
+
+Date: December 4, 2026.
+Time: 11:41:56 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> Where is the naming convention within the lobby and not the game roome?
+
+Associated snapshot: S-2026-12-04-10. Read-only lookup: usernames.gd holds adjective/noun lists and generate(), lobby.gd initializes username at line7, displays it at line71 and host username in listing at line421. Explained adjective+noun format, examples and duplicate possibility. No game-code edits or runtime tests needed. Required logs only; protected files unchanged, no report/commit/push.
+
+Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting and rates.
+
+
+## P144 - Locate Alpha Lobby title
+
+Date: December 4, 2026.
+Time: 11:44:06 AM (recording time; America/Regina). Receipt time unavailable.
+
+Actual request:
+
+> What about the name for the Mooze Tanks Alpha Lobby you see during the menu for joining LAN games?
+
+Associated snapshot: S-2026-12-04-11. Read-only lookup: project.godot:13 config/name sets Moooze Tanks Alpha Lobby (application/window title). lobby.gd:69 independently sets visible page heading MOOOZE TANKS MULTIPLAYER LOBBY. No implementation edits or runtime tests. Required logs only. Input/cached/output tokens, model, usage source, cached-input inclusion and estimated/billed cost **Unavailable** without reliable complete-request accounting/rates.

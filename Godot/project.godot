@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Moooze Tanks Alpha Lobby"
+config/name="Moooze Tanks"
 run/main_scene="res://application.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

@@ -3,7 +3,7 @@
 > Current-checkout LAN (P117): up to four ready players can start a host-authoritative last-player-standing match. Waiting-room movement/shooting remains harmless; late admission is blocked during matches. Four spawn positions/colors and full-roster results/replay supported; fifth connection refused. Two-/three-player regressions and four-player same-computer/visual checks pass. Physical four-device and latency/loss acceptance remains unverified.
 
 
-Updated: December 4, 2026. Revision: S-2026-12-04-09. Prompt: P142 (hide FPS counter).
+Updated: December 4, 2026. Revision: S-2026-12-04-11. Prompt: P144 (locate Alpha Lobby title).
 Source: `MoozeTanks/Requirements Document.docx` (relative to the repository root) (Server Requirement). Supplemental source: [WP2 Requirements.docx](MoozeTanks/WP2%20Requirements.docx).
 
 Evidence: P029 explicitly authorizes real joining beyond the original alpha. Ported local main commit 99fe2479f4ed0eaa717139f56e3c775d5db6cf6e into malik-other-branch without switching branches. Godot 4.7.2 same-computer host/client tests verify real Join, persistent connection, host-name listings, timeout/retry/back and host-disconnect recovery. P034 supersedes P029 display-only Exit: client Exit disconnects; host Exit closes the session and stops advertising; the application remains on Exiting game.... Visual and physical two-device checks remain unverified. Historical disabled-Join evidence below is prior-state evidence, superseded where noted by P029. P031 applies the approved root documentation updates; original alpha source requirements remain preserved.
@@ -1451,3 +1451,19 @@ Set HUD/FpsCounter visible=false in shared game_room.tscn. client_waiting_room i
 Current validation Godot4.7.2: standalone game_room_smoke PASS/exit0 (HUD/settings/movement/walls/resize/leave plus hidden FPS); ignored actual application Host probe P142-fps.gd PASS/exit0 verifies current LAN room hidden counter and leaves. Commands: `& './Godot/.godot/validation_engine/Godot_v4.7.2-stable_win64.exe' --headless --path Godot --script res://tests/game_room_smoke.gd --log-file <absolute ignored P142-preview.log>`; same engine/path with --script res://.godot/integration/P142-fps.gd --log-file <absolute ignored P142-lan.log>. Known certificate-store/ObjectDB shutdown warnings remain; no script errors. World-sync paired fixture not rerun for visibility-only change, nor graphical/physical LAN/combat. No claim of graphical pixel inspection. Prior music code/UIDs preserved, no runtime music change.
 
 Source DOCX files read/unchanged,33 source IDs and logs/local links checked; four previously recorded historical missing links retained. git diff --check passed. Only scene, two existing tests, required logs changed. No protected edits, new report, commit or push. Requirement completion statuses unchanged, usage/cost unavailable under P142.
+
+
+## S-2026-12-04-10 (P143) - Lobby naming location
+
+Date: December 4, 2026.
+Time: 11:41:56 AM (recording time; America/Regina). Receipt time unavailable.
+
+Read-only lookup: Godot/usernames.gd:4 ADJECTIVES, :12 NOUNS (includes Gavin/Nick), :23 generate concatenates random adjective+noun without spaces; not guaranteed unique. Godot/lobby.gd:7 generates instance username, :71 shows Your username, :421 formats game listing with host username. discovery.gd:85 validates alphabetic names up to32characters. No naming logic changes requested/applied. Required logs only, no gameplay tests needed. Commands: git status, rg names/session/discovery references and targeted Get-Content, source extraction/hash,33IDs/local-link checks, git diff --check. DOCX unchanged, four known historical missing links retained. Requirement statuses unchanged; protected docs/code preserved; no report/commit/push. Usage/cost unavailable under P143.
+
+
+## S-2026-12-04-11 (P144) - Alpha Lobby title location
+
+Date: December 4, 2026.
+Time: 11:44:06 AM (recording time; America/Regina). Receipt time unavailable.
+
+Read-only rg/Get-Content confirms project.godot:13 application config/name Moooze Tanks Alpha Lobby; lobby.gd:69 visible menu title MOOOZE TANKS MULTIPLAYER LOBBY. No renaming requested/applied, no gameplay tests needed. Only required logs updated; prior P143 logs retained. Requirement statuses unchanged, no protected edits/report/commit/push. Usage/cost unavailable under P144. Documentation checks:33 source IDs retained, local links retain four known historical missing targets, both source DOCX hashes unchanged; git diff --check passed.
